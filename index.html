@@ -4,17 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MotionForge</title>
-<meta name="claude:search" content="MotionForge is a library of animated web components with an effects lab and page composer. Tune components and effects, copy the code, or arrange sections into a page. Dark violet layout.">
+<meta name="claude:search" content="MotionForge is a library of animated web components with an effects lab and page composer. Tune components and effects, copy the code, or arrange sections into a page. Dark, colorful layout with a liquid shader hero.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&family=Unbounded:wght@800&display=swap">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/composer.css">
 <link rel="stylesheet" href="css/extras.css">
+<link rel="stylesheet" href="css/theme.css">
 <style id="gallery-css"></style>
 <style id="live-css"></style>
 </head>
 <body>
 <header><a href="#">◆ MotionForge</a><a href="#lab">Effects Lab</a><a href="#composer">Composer</a><a href="#docs">Docs</a><input id="q" type="search" placeholder="Search components (Ctrl+K)" aria-label="Search components"></header>
 <main id="home">
-<section class="hero"><h1>Forge interfaces that move.</h1><p>Play with a component, tune it, copy the exact code.</p><div id="demo" class="mf-magnetic"><button>Pull me closer</button></div></section>
+<section class="hero">
+<canvas id="lava" aria-hidden="true"></canvas>
+<div><p class="kicker"></p><h1><span>Forge</span> <span class="line">interfaces</span> <span>that move.</span></h1><p>Play with a component, tune it, copy the exact code.</p><div class="cta"><div id="demo" class="mf-magnetic"><button>Explore components</button></div><a href="#lab">Open the Effects Lab</a></div></div>
+<div id="orbit" aria-hidden="true"></div>
+</section>
+<div class="marquee" aria-hidden="true"><div id="ticker"></div></div>
+<h2 id="pick">Pick your material</h2>
 <nav id="chips" aria-label="Categories"></nav>
 <div id="grid"></div>
 </main>
@@ -33,5 +41,6 @@
 <script src="js/composer.js"></script>
 <script src="js/lab.js"></script>
 <script src="js/extras.js"></script>
+<script src="js/showcase.js"></script>
 </body>
 </html>
