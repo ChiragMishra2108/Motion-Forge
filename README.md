@@ -1,6 +1,6 @@
 # Motion-Forge
 
-A library of animated web components. Search, tune on a live preview, and copy HTML, CSS, React JSX or TSX.
+A library of animated web components. Search, tune on a live preview, and copy HTML, CSS, React JSX or TSX. The Composer arranges sections and components into a page, starting from three templates, and exports it as one HTML file.
 
 ## Run
 
@@ -12,4 +12,4 @@ Add one `[id, name, category, html, css, js]` row to `js/components.js`. In CSS,
 
 ## Not built yet
 
-Effects Lab, Section Composer, templates, documentation pages, syntax highlighting, Tailwind output and ZIP export.
+Effects Lab, documentation pages, syntax highlighting, Tailwind output and ZIP export.
