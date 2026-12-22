@@ -1,0 +1,16 @@
+/* Warm editorial look for every page except the component library. */
+body:has(#home[hidden]),body:has(#home[hidden]) header,body:has(#home[hidden])::before{background:#0c0b0a}
+#lab>h2,#composer>h2,#docs>h2{display:none}
+.banner{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;min-height:290px;padding:28px;margin-bottom:20px;border:1px solid #ede6da22;border-radius:24px;background:#100e0c}
+.banner canvas{position:absolute;inset:0;width:100%;height:100%}
+.banner p,.banner h2{position:relative;margin:0;text-shadow:0 2px 16px #0c0b0a,0 0 6px #0c0b0a}
+.banner .eyebrow{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:#8fb3aa}
+#lab .banner h2,#composer .banner h2,#docs .banner h2{font:400 clamp(42px,7vw,88px)/1 'Instrument Serif',Georgia,serif;color:#ede6da}
+#detail>h2{margin:12px 0;font:400 clamp(44px,6vw,78px)/1 'Instrument Serif',Georgia,serif;color:#ede6da}
+#q,#width,aside input,aside button,#tabs button,#fx-c select,#kind,#theme select,#fx-tabs button,#fx-bar button,.bar button,.bar select,#layers li button{background:#17140f;border-color:#ede6da30;color:#ede6da;border-radius:99px}
+#tabs [aria-pressed=true],#fx-tabs [aria-pressed=true],#layers li [aria-pressed=true]{background:#c98b62;color:#0c0b0a}
+#lab aside,#composer aside,#detail aside{padding:16px;border:1px solid #ede6da1c;border-radius:22px;background:#12100d}
+pre{background:#100e0c;border:1px solid #ede6da1c}
+#fx-stage,.frame{border-color:#ede6da26}
+#stage{border-color:#ede6da26;background:radial-gradient(80% 80% at 50% 100%,#c98b6240,transparent),repeating-linear-gradient(90deg,#ede6da0c 0 1px,transparent 1px 48px),#0c0b0a}
+@media(max-width:800px){body .ch{min-height:calc(100svh - 135px);padding-bottom:16px}}
