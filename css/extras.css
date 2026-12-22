@@ -6,7 +6,8 @@
 .kw{color:#c792ea}.str{color:#9ece6a}.var{color:#7dcfff}.tag{color:#ff7a93}.com{color:#888}
 .scroll{overflow-x:auto}
 td,th{text-align:left;padding:6px 14px 6px 0}
-/* Solid fills: outlined Unbounded shows overlapping contours. */
-.hero h1 span.line{-webkit-text-stroke:0;background:linear-gradient(90deg,#d4ff3f,#2ee6a6,#00d9ff);-webkit-background-clip:text;background-clip:text}
-div.marquee{-webkit-text-stroke:0;color:#ffffff2e}
 @media(max-width:620px){header>a:first-child{flex-basis:100%}}
+/* Keep the floating dock clear of the hero buttons and inside phone screens. */
+body .hero{min-height:max(560px,calc(100svh - 70px));padding:24px 16px 100px}
+body .hero h1{font-size:clamp(34px,min(9.5vw,13vh),136px)}
+body #home #chips{box-sizing:border-box}
