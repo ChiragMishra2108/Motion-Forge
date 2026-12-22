@@ -1,0 +1,13 @@
+#composer{max-width:1500px}
+.bar{display:flex;gap:8px;flex-wrap:wrap}
+.bar button,.bar select,#kind,#theme select{font:inherit;color:inherit;background:#1b1633;border:1px solid #ffffff30;border-radius:8px;padding:7px 12px}
+.work{display:grid;grid-template-columns:250px minmax(0,1fr) 250px;gap:14px;align-items:start}
+.frame{overflow:auto;max-height:75vh;border:1px solid #ffffff24;border-radius:14px}
+#canvas{margin:auto;min-height:300px}
+#canvas .sel{outline:2px dashed #fff9;outline-offset:-4px}
+#layers{padding:0;list-style:none}
+#layers li{display:flex;gap:2px;margin-bottom:4px}
+#layers li button{margin:0;padding:4px 7px}
+#layers li button:first-child{flex:1;text-align:left}
+#layers [aria-pressed=true]{background:#7c5cff}
+@media(max-width:900px){.work{grid-template-columns:minmax(0,1fr)}}

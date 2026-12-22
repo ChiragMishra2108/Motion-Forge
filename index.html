@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MotionForge</title>
+<meta name="claude:search" content="MotionForge is a library of animated web components with an effects lab and page composer. Tune components and effects, copy the code, or arrange sections into a page. Dark violet layout.">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/composer.css">
+<link rel="stylesheet" href="css/extras.css">
+<style id="gallery-css"></style>
+<style id="live-css"></style>
+</head>
+<body>
+<header><a href="#">◆ MotionForge</a><a href="#lab">Effects Lab</a><a href="#composer">Composer</a><a href="#docs">Docs</a><input id="q" type="search" placeholder="Search components (Ctrl+K)" aria-label="Search components"></header>
+<main id="home">
+<section class="hero"><h1>Forge interfaces that move.</h1><p>Play with a component, tune it, copy the exact code.</p><div id="demo" class="mf-magnetic"><button>Pull me closer</button></div></section>
+<nav id="chips" aria-label="Categories"></nav>
+<div id="grid"></div>
+</main>
+<main id="detail" hidden>
+<a href="#">Back to library</a>
+<h2 id="title"></h2>
+<div class="cols">
+<section><select id="width" aria-label="Preview width"><option value="100%">Desktop width</option><option value="600px">Tablet width</option><option value="320px">Mobile width</option></select><div id="stage" class="stage"></div></section>
+<aside><div id="controls"></div><button data-act="reset">Reset</button><button data-act="random">Randomize</button><button data-act="save">Save</button><button data-act="config">Copy config</button></aside>
+</div>
+<div id="tabs"><button data-fmt="React JSX">React JSX</button><button data-fmt="React TSX">React TSX</button><button data-fmt="HTML">HTML page</button><button data-fmt="CSS">CSS</button><button data-act="copy">Copy code</button></div>
+<pre><code id="code"></code></pre>
+</main>
+<script src="js/components.js"></script>
+<script src="js/app.js"></script>
+<script src="js/composer.js"></script>
+<script src="js/lab.js"></script>
+<script src="js/extras.js"></script>
+</body>
+</html>
