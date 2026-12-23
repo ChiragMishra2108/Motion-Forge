@@ -4,22 +4,33 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MotionForge</title>
-<meta name="claude:search" content="MotionForge is a library of animated web components with an effects lab and page composer. Tune components and effects, copy the code, or arrange sections into a page. Dark violet layout.">
+<meta name="claude:search" content="MotionForge is a studio of animated web components with an effects lab and page composer. A front page with a 3D particle sculpture leads to a colorful component library where code can be tuned and copied.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;700&family=Unbounded:wght@800&display=swap">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/composer.css">
 <link rel="stylesheet" href="css/extras.css">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/front.css">
+<link rel="stylesheet" href="css/studio.css">
 <style id="gallery-css"></style>
 <style id="live-css"></style>
 </head>
 <body>
-<header><a href="#">◆ MotionForge</a><a href="#lab">Effects Lab</a><a href="#composer">Composer</a><a href="#docs">Docs</a><input id="q" type="search" placeholder="Search components (Ctrl+K)" aria-label="Search components"></header>
-<main id="home">
-<section class="hero"><h1>Forge interfaces that move.</h1><p>Play with a component, tune it, copy the exact code.</p><div id="demo" class="mf-magnetic"><button>Pull me closer</button></div></section>
+<header><a href="#">◆ MotionForge</a><a href="#library">Components</a><a href="#lab">Effects Lab</a><a href="#composer">Composer</a><a href="#docs">Docs</a><input id="q" type="search" placeholder="Search components (Ctrl+K)" aria-label="Search components"></header>
+<main id="front">
+<canvas id="scene" aria-hidden="true"></canvas>
+<section class="ch"><p class="eyebrow">A studio for motion on the web</p><h1>Interfaces, <em>forged</em> in motion.</h1><p>Living components you can bend, recolor and carry away as code.</p><div class="row"><div id="demo" class="mf-magnetic"><button>Open the library</button></div><span class="hint">Scroll to reshape the sculpture</span></div></section>
+<section class="ch"><p class="eyebrow">01 Components</p><h2>A cabinet of <em>curiosities.</em></h2><p>Buttons, cards, type, loaders and more, each one live and tunable.</p><a href="#library">Browse components</a></section>
+<section class="ch"><p class="eyebrow">02 Effects Lab</p><h2>Paint with <em>mathematics.</em></h2><p>Gradients, particles, kinetic type and morphing shapes.</p><a href="#lab">Enter the lab</a></section>
+<section class="ch"><p class="eyebrow">03 Composer</p><h2>Assemble a <em>whole page.</em></h2><p>Stack sections, theme them and export one HTML file.</p><a href="#composer">Start composing</a></section>
+</main>
+<main id="home" hidden>
+<h2 id="pick">Choose your chaos</h2>
 <nav id="chips" aria-label="Categories"></nav>
 <div id="grid"></div>
 </main>
 <main id="detail" hidden>
-<a href="#">Back to library</a>
+<a href="#library">Back to library</a>
 <h2 id="title"></h2>
 <div class="cols">
 <section><select id="width" aria-label="Preview width"><option value="100%">Desktop width</option><option value="600px">Tablet width</option><option value="320px">Mobile width</option></select><div id="stage" class="stage"></div></section>
@@ -29,9 +40,13 @@
 <pre><code id="code"></code></pre>
 </main>
 <script src="js/components.js"></script>
+<script src="js/more.js"></script>
 <script src="js/app.js"></script>
 <script src="js/composer.js"></script>
 <script src="js/lab.js"></script>
 <script src="js/extras.js"></script>
+<script src="js/showcase.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/studio.js"></script>
 </body>
 </html>
