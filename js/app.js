@@ -1,13 +1,18 @@
 (() => {
 const $=s=>document.querySelector(s);
-const D={a:'#7c5cff',b:'#00d4ff',r:14,s:2,g:18,f:16};
+// Give every component size, spacing and border controls. Defaults leave its look unchanged.
+MF.forEach(c=>{
+  c[4]=c[4].replace(/padding:(\d+)px/,(m,n)=>{c.pad=+n;return `padding:calc(var(--pad,${n})*1px)`})
+    +'&{margin:calc(var(--m,0)*1px)}&>*{zoom:var(--z,1)}&>:not(:focus-visible){outline:calc(var(--lw,0)*1px) var(--ls,solid) var(--lc,#fff)}';
+});
+const D={a:'#7c5cff',b:'#00d4ff',r:14,s:2,g:18,f:16,z:1,pad:undefined,m:0,lw:0,lc:'#ffffff',ls:'solid'};
 const U={r:'px',s:'s',g:'px',f:'px'};
-const N={a:'Primary color',b:'Secondary color',r:'Radius',s:'Duration',g:'Glow or blur',f:'Font size'};
-const R={r:[0,40,1],s:[.3,8,.1],g:[0,50,1],f:[12,28,1]};
+const N={a:'Primary color',b:'Secondary color',r:'Radius',s:'Duration',g:'Glow or blur',f:'Font size',z:'Size',pad:'Padding',m:'Outer spacing',lw:'Border width',lc:'Border color',ls:'Border style'};
+const R={r:[0,40,1],s:[.3,8,.1],g:[0,50,1],f:[12,28,1],z:[.5,1.8,.05],pad:[0,60,1],m:[0,60,1],lw:[0,12,1]};
 const L={Buttons:'Launch',Cards:'Nebula',Typography:'Kinetic',Forms:'Email',Cursors:'Move here'};
-const items=MF.map(([id,name,cat,html,css,js])=>({id,name,cat,html,css,js}));
+const items=MF.map(c=>{const[id,name,cat,html,css,js]=c;return{id,name,cat,html,css,js,pad:c.pad}});
 const esc=s=>s.replace(/[&<>{}"]/g,c=>'&#'+c.charCodeAt(0)+';');
-const cssFor=(c,v)=>`.mf-${c.id}{${Object.keys(D).map(k=>`--${k}:${v[k]}${U[k]||''}`).join(';')}}\n`+c.css.replace(/&/g,'.mf-'+c.id);
+const cssFor=(c,v)=>`.mf-${c.id}{${Object.keys(D).map(k=>{const x=k==='pad'?v.pad??c.pad:v[k];return x===undefined?'':`--${k}:${x}${U[k]||''}`}).filter(Boolean).join(';')}}\n`+c.css.replace(/&/g,'.mf-'+c.id);
 const body=(c,t)=>c.html.replace('$',()=>esc(t));
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}};
 const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
@@ -20,7 +25,7 @@ function list(){
   const q=$('#q').value.trim().toLowerCase();
   const found=items.filter(c=>(cat==='All'||(cat==='Favorites'?fav.includes(c.id):c.cat===cat))&&(c.name+' '+c.cat).toLowerCase().includes(q));
   $('#chips').innerHTML=['All',...new Set(items.map(c=>c.cat)),'Favorites'].map(x=>`<button data-cat="${x}" aria-pressed="${x===cat}">${x}</button>`).join('');
-  $('#grid').innerHTML=found.map(c=>`<article><div class="stage"><div class="mf-${c.id}">${body(c,L[c.cat]||'Forge')}</div></div><footer><a href="#${c.id}">${c.name}</a><button data-fav="${c.id}" aria-label="Favorite ${c.name}" aria-pressed="${fav.includes(c.id)}">${fav.includes(c.id)?'★':'☆'}</button></footer></article>`).join('')||'<p>No components match. Clear the search or pick All.</p>';
+  $('#grid').innerHTML=found.map(c=>`<article><div class="stage"><div class="mf-${c.id}">${body(c,L[c.cat]||'Forge')}</div></div><footer><a href="#${c.id}">${c.name}</a><button data-fav="${c.id}" aria-label="Favorite ${c.name}" aria-pressed="${fav.includes(c.id)}">${fav.includes(c.id)?'\u2605':'\u2606'}</button></footer></article>`).join('')||'<p>No components match. Clear the search or pick All.</p>';
   found.forEach(c=>mount(c,$('#grid .mf-'+c.id)));
 }
 
@@ -43,11 +48,16 @@ function draw(){
 }
 
 function controls(){
-  $('#controls').innerHTML=Object.keys(D).filter(k=>cur.css.includes(`var(--${k}`)).map(k=>`<label>${N[k]}<input data-k="${k}" ${R[k]?`type="range" min="${R[k][0]}" max="${R[k][1]}" step="${R[k][2]}"`:'type="color"'} value="${v[k]}"></label>`).join('')+(cur.html.includes('$')?`<label>Text<input data-k="t" value="${esc(label)}"></label>`:'');
+  // Size is left out for pointer-tracking parts, where zoom would offset the pointer.
+  const keys=Object.keys(D).filter(k=>cur.css.includes(`var(--${k}`)&&!(k==='z'&&/onpointermove/.test(cur.js||'')));
+  $('#controls').innerHTML=keys.map(k=>k==='ls'
+    ?`<label>${N[k]}<select data-k="ls">${['solid','dashed','dotted','double'].map(o=>`<option ${o===v.ls?'selected':''}>${o}</option>`).join('')}</select></label><input type="hidden" data-k="ls" value="${v.ls}">`
+    :`<label>${N[k]}<input data-k="${k}" ${R[k]?`type="range" min="${R[k][0]}" max="${R[k][1]}" step="${R[k][2]}"`:'type="color"'} value="${v[k]}"></label>`
+  ).join('')+(cur.html.includes('$')?`<label>Text<input data-k="t" value="${esc(label)}"></label>`:'');
 }
 
 function load(saved){
-  v={...D,...saved.v};label=saved.t??(L[cur.cat]||'Forge');
+  v={...D,pad:cur.pad,...saved.v};label=saved.t??(L[cur.cat]||'Forge');
   controls();draw();
 }
 
@@ -73,13 +83,20 @@ document.addEventListener('click',e=>{
   if(d.fav){fav=fav.includes(d.fav)?fav.filter(x=>x!==d.fav):[...fav,d.fav];write('mf-fav',fav);list()}
   if(d.fmt){fmt=d.fmt;draw()}
   if(d.act==='reset'){try{localStorage.removeItem('mf-'+cur.id)}catch{}load({})}
-  if(d.act==='random'){const hex=()=>'#'+Math.floor(Math.random()*16777216).toString(16).padStart(6,'0');const n={a:hex(),b:hex()};for(const k in R)n[k]=+(R[k][0]+Math.round(Math.random()*(R[k][1]-R[k][0])/R[k][2])*R[k][2]).toFixed(1);load({v:n,t:label})}
+  if(d.act==='random'){const hex=()=>'#'+Math.floor(Math.random()*16777216).toString(16).padStart(6,'0');const n={...v,a:hex(),b:hex()};for(const k of ['r','s','g','f'])n[k]=+(R[k][0]+Math.round(Math.random()*(R[k][1]-R[k][0])/R[k][2])*R[k][2]).toFixed(1);load({v:n,t:label})}
   if(d.act==='save')flash(b,write('mf-'+cur.id,{v,t:label})?'Saved':'Storage blocked');
   if(d.act==='config')copy(JSON.stringify({id:cur.id,...v,text:label},null,2),b);
   if(d.act==='copy')copy(code(),b);
 });
-$('#controls').addEventListener('input',e=>{const k=e.target.dataset.k;if(k==='t')label=e.target.value;else v[k]=e.target.value;draw()});
+$('#controls').addEventListener('input',e=>{
+  const k=e.target.dataset.k;
+  if(k==='t')label=e.target.value;else v[k]=e.target.value;
+  if(k==='ls')$('#controls input[type=hidden]').value=v.ls;
+  draw();
+});
 $('#width').onchange=e=>$('#stage').style.width=e.target.value;
+$('#width').insertAdjacentHTML('afterend',' <input id="cwr" type="range" min="240" max="1200" value="1200" aria-label="Custom preview width"> <output id="cwo"></output>');
+$('#cwr').oninput=e=>{$('#stage').style.width=e.target.value+'px';$('#cwo').textContent=e.target.value+'px'};
 $('#q').oninput=()=>{if(cur){location.hash='';}else list()};
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(cur){location.hash='';}setTimeout(()=>$('#q').focus(),50)}});
 addEventListener('hashchange',route);
