@@ -4,25 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MotionForge</title>
-<meta name="claude:search" content="MotionForge is a studio of animated web components and canvas graphics with an effects lab and page composer. A front page with a 3D particle sculpture leads to a colorful component library where code can be tuned and copied.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;700&family=Unbounded:wght@800&display=swap">
+<meta name="claude:search" content="MotionForge is a free studio of animated web components, graphics, page templates, an effects lab and a page composer. A front page with a 3D particle sculpture and large type leads to a colorful component library.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Space+Grotesk:wght@400;700&family=Unbounded:wght@800&display=swap">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/composer.css">
 <link rel="stylesheet" href="css/extras.css">
 <link rel="stylesheet" href="css/theme.css">
 <link rel="stylesheet" href="css/front.css">
 <link rel="stylesheet" href="css/studio.css">
+<link rel="stylesheet" href="css/templates.css">
 <style id="gallery-css"></style>
 <style id="live-css"></style>
 </head>
 <body>
-<header><a href="#">◆ MotionForge</a><a href="#library">Components</a><a href="#lab">Effects Lab</a><a href="#composer">Composer</a><a href="#docs">Docs</a><input id="q" type="search" placeholder="Search components (Ctrl+K)" aria-label="Search components"></header>
+<header><a href="#">◆ MotionForge</a><a href="#library">Components</a><a href="#templates">Templates</a><a href="#lab">Effects Lab</a><a href="#composer">Composer</a><a href="#docs">Docs</a><input id="q" type="search" placeholder="Search components (Ctrl+K)" aria-label="Search components"></header>
 <main id="front">
 <canvas id="scene" aria-hidden="true"></canvas>
-<section class="ch"><p class="eyebrow">A studio for motion on the web</p><h1>Interfaces, <em>forged</em> in motion.</h1><p>Living components you can bend, recolor and carry away as code.</p><div class="row"><div id="demo" class="mf-magnetic"><button>Open the library</button></div><span class="hint">Scroll to reshape the sculpture</span></div></section>
-<section class="ch"><p class="eyebrow">01 Components</p><h2>A cabinet of <em>curiosities.</em></h2><p>Buttons, cards, type, shaders and more, each one live and tunable.</p><a href="#library">Browse components</a></section>
-<section class="ch"><p class="eyebrow">02 Effects Lab</p><h2>Paint with <em>mathematics.</em></h2><p>Gradients, particles, kinetic type and morphing shapes.</p><a href="#lab">Enter the lab</a></section>
-<section class="ch"><p class="eyebrow">03 Composer</p><h2>Assemble a <em>whole page.</em></h2><p>Stack sections, theme them and export one HTML file.</p><a href="#composer">Start composing</a></section>
+<section class="ch"><h1><span>Make it</span> <span>move.</span></h1><div class="meta"><span class="num">MOTIONFORGE · FREE</span><p>Live components, graphics and a page builder. Tune anything, copy the code.</p><div id="demo" class="mf-magnetic"><button>Open the library</button></div></div></section>
+<section class="ch"><h2><span>Play with</span> <span>parts.</span></h2><div class="meta"><span class="num">01</span><p>Buttons, cards, shaders and loaders, each one live and tunable.</p><a href="#library">Components</a></div></section>
+<section class="ch"><h2><span>Bend the</span> <span>pixels.</span></h2><div class="meta"><span class="num">02</span><p>Gradient, background, type, cursor and shape studios.</p><a href="#lab">Effects Lab</a></div></section>
+<section class="ch"><h2><span>Ship a</span> <span>page.</span></h2><div class="meta"><span class="num">03</span><p>Start from a template, make it yours and export one HTML file.</p><a href="#templates">Templates</a></div></section>
 </main>
 <main id="home" hidden>
 <h2 id="pick">Choose your chaos</h2>
@@ -49,5 +50,6 @@
 <script src="js/showcase.js"></script>
 <script src="js/scene.js"></script>
 <script src="js/studio.js"></script>
+<script src="js/templates.js"></script>
 </body>
 </html>
