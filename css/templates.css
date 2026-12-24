@@ -12,3 +12,5 @@
 .tgrid h3{margin:14px 16px 10px;font-size:18px}
 .tgrid button{margin:0 16px 16px;padding:10px 18px;border:1px solid #ede6da55;border-radius:99px;background:none;color:#ede6da;font:inherit}
 .tgrid button:hover{background:#ede6da;color:#0c0b0a}
+/* Phones: keep the nav compact so the first button stays on screen. */
+@media(max-width:620px){header{gap:6px 10px}header a{font-size:12px}header>a:first-child{font-size:15px}body .ch{min-height:calc(100svh - 150px);padding-bottom:12px}#front .meta{gap:10px;padding-top:12px}#front .meta .num{display:none}}
