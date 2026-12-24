@@ -2,42 +2,68 @@
 const $=s=>document.querySelector(s);
 const C=Object.fromEntries(MF.map(([id,name,,html,css,js])=>[id,{name,html,css,js}]));
 const esc=s=>String(s).replace(/[&<>{}"]/g,c=>'&#'+c.charCodeAt(0)+';');
-const D={r:14,s:2,g:18,f:16},U={r:'px',s:'s',g:'px',f:'px'};
-const V=[['a','Primary'],['b','Secondary'],['r','Radius',0,40,1],['s','Duration',.3,8,.1],['g','Glow',0,50,1],['f','Font size',12,28,1]];
+const D={r:14,s:2,g:18,f:16,z:1,m:0,lw:0,lc:'#ffffff'},U={r:'px',s:'s',g:'px',f:'px'};
+const V=[['a','Primary'],['b','Secondary'],['r','Radius',0,40,1],['s','Duration',.3,8,.1],['g','Glow',0,50,1],['f','Font size',12,28,1],['z','Size',.5,1.8,.05],['m','Outer spacing',0,60,1],['lw','Border width',0,12,1],['lc','Border color']];
 const FONTS={Sans:'system-ui,sans-serif',Serif:'Georgia,serif',Mono:'ui-monospace,monospace'};
-const NEW={hero:['Hero','Your headline','Say what you offer.'],text:['Text','Section title','Add your text here.'],features:['Feature trio','Fast|Flexible|Friendly','First detail.|Second detail.|Third detail.'],footer:['Footer','Made with MotionForge','']};
+// [menu name, default t, default x, field labels]
+const NEW={
+navbar:['Navbar','Your brand','Work|About|Contact',['Brand','Links, split by |']],
+hero:['Hero','Your headline','Say what you offer.',['Title','Text']],
+text:['Text','Section title','Add your text here.',['Title','Text']],
+features:['Feature trio','Fast|Flexible|Friendly','First detail.|Second detail.|Third detail.',['Titles, split by |','Details, split by |']],
+gallery:['Gallery','Selected work','Project one|Project two|Project three',['Title','Captions, split by |']],
+stats:['Stats','00|00|00','First number|Second number|Third number',['Numbers, split by |','Labels, split by |']],
+testimonials:['Testimonials','Add a real quote here.|Another real quote.|One more quote.','Name|Name|Name',['Quotes, split by |','Names, split by |']],
+faq:['FAQ','Is it free?|Can I export it?','Add your answer here.|Add your answer here.',['Questions, split by |','Answers, split by |']],
+footer:['Footer','Made with MotionForge','',['Text']]
+};
 const S=(k,t='',x='',v={})=>({k,t,x,v,p:48,bg:''});
+const N=k=>S(k,NEW[k][1],NEW[k][2]);
 const T=(bg,a,b)=>({bg,a,b,fg:'#f1eefc',font:'Sans'});
 const TPL={
-'Developer portfolio':{theme:T('#0d0a1c','#7c5cff','#00d4ff'),blocks:[S('hero','Hi, I’m Alex','I build fast, playful interfaces.'),S('magnetic','See my work'),S('features','Web apps|Design systems|Motion','Products people enjoy using.|Parts that stay consistent.|Movement with a purpose.'),S('footer','alex@example.com')]},
-'SaaS landing':{theme:T('#071a1f','#0fb5a6','#3b82f6'),blocks:[S('hero','Ship reports in minutes','One workspace for your team’s numbers.'),S('flow','Start free'),S('features','Connect|Explore|Share','Bring in your data.|Find what changed.|Send one clear link.'),S('footer','Acme Metrics')]},
-'Product launch':{theme:T('#12060f','#ff3d8b','#ffb347'),blocks:[S('reveal','Nova One'),S('aurora'),S('hero','Light, reimagined','A desk lamp that follows your day.'),S('neon','Reserve yours'),S('footer','Nova Labs')]}
+'Developer portfolio':{theme:T('#0d0a1c','#7c5cff','#00d4ff'),blocks:[S('navbar','Alex','Work|Projects|Numbers'),S('hero','Hi, I’m Alex','I build fast, playful interfaces.'),S('magnetic','See my work'),S('gallery','Selected work','Web apps|Design systems|Motion'),S('stats','00|00|00','Projects|Clients|Years'),S('footer','alex@example.com')]},
+'SaaS landing':{theme:T('#071a1f','#0fb5a6','#3b82f6'),blocks:[S('navbar','Acme Metrics','Home|Features|FAQ'),S('hero','Ship reports in minutes','One free workspace for your team’s numbers.'),S('flow','Start free'),S('features','Connect|Explore|Share','Bring in your data.|Find what changed.|Send one clear link.'),N('faq'),S('footer','Acme Metrics')]},
+'Product launch':{theme:T('#12060f','#ff3d8b','#ffb347'),blocks:[S('reveal','Nova One'),S('aurora'),S('hero','Light, reimagined','A desk lamp that follows your day.'),S('gallery','In your space','Desk|Studio|Bedside'),S('neon','Reserve yours'),S('footer','Nova Labs')]},
+'Agency':{theme:T('#120d08','#d19870','#8fb3aa'),blocks:[S('navbar','North Studio','Work|Services|Words'),S('hero','We design moving interfaces','A small studio for brands that like motion.'),S('chrome'),S('features','Brand|Web|Motion','Identity that holds up.|Sites that feel quick.|Movement with a reason.'),N('testimonials'),S('footer','hello@example.com')]}
 };
 const clone=o=>JSON.parse(JSON.stringify(o));
 let page,sel=0,drag,cleanups=[],past=[];
 try{page=JSON.parse(localStorage.getItem('mf-page'))}catch{}
 page=page||clone(TPL['Developer portfolio']);
+// Drop blocks saved earlier for components that no longer exist.
+page.blocks=page.blocks.filter(b=>NEW[b.k]||C[b.k]);
 const snapshot=()=>past.push(JSON.stringify(page));
 const vars=b=>({...D,a:page.theme.a,b:page.theme.b,...b.v});
 const stop=()=>cleanups.splice(0).forEach(f=>f());
 
 function build(){
-  const t=page.theme;let js='';
-  let css=`.pg{container-type:inline-size;background:${t.bg};color:${t.fg};font:16px/1.5 ${FONTS[t.font]}}.pg section{padding:var(--p) 24px;text-align:center}.pg h2{font-size:clamp(32px,8cqw,72px);line-height:1.05;margin:0 0 12px}.pg .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.pg .trio>div{border:1px solid ${t.a};border-radius:14px;padding:16px}.pg .cmp{display:grid;place-items:center}@container (max-width:600px){.pg .trio{grid-template-columns:1fr}}`;
+  const t=page.theme,last=page.blocks.length-1;let js='';
+  let css=`.pg{container-type:inline-size;background:${t.bg};color:${t.fg};font:16px/1.5 ${FONTS[t.font]}}.pg section{padding:var(--p) 24px;text-align:center}.pg h2{font-size:clamp(32px,8cqw,72px);line-height:1.05;margin:0 0 12px}.pg .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.pg .trio>div{border:1px solid ${t.a};border-radius:14px;padding:16px}.pg .cmp{display:grid;place-items:center}.pg .nv{display:flex;flex-wrap:wrap;align-items:center;gap:20px;text-align:left}.pg .nv b{margin-right:auto;font-size:20px}.pg .nv a{color:inherit;text-decoration:none;font-weight:600}.pg .art{min-height:180px;display:flex;align-items:flex-end;background:linear-gradient(var(--d),${t.a},${t.b});color:#fff;font-weight:700}.pg blockquote{margin:0 0 10px}.pg details{max-width:640px;margin:8px auto;padding:12px 16px;text-align:left;border:1px solid ${t.a};border-radius:12px}.pg summary{cursor:pointer;font-weight:700}@container (max-width:600px){.pg .trio{grid-template-columns:1fr}}`;
   const markup=page.blocks.map((b,i)=>{
     const c=C[b.k];let inner;
     if(c){
       css+=`\n.c${i}{${Object.entries(vars(b)).map(([k,x])=>`--${k}:${x}${U[k]||''}`).join(';')}}\n`+c.css.replace(/&/g,'.c'+i);
       if(c.js)js+=`<script>((el)=>{${c.js}})(document.querySelector('.c${i}'))<\/script>\n`;
       inner=`<div class="cmp"><div class="c${i}">${c.html.replace('$',()=>esc(b.t||'Forge'))}</div></div>`;
-    }else if(b.k==='features')inner='<div class="trio">'+b.t.split('|').map((h,j)=>`<div><h3>${esc(h)}</h3><p>${esc(b.x.split('|')[j]||'')}</p></div>`).join('')+'</div>';
-    else if(b.k==='footer')inner=`<small>${esc(b.t)}</small>`;
-    else{const h=b.k==='hero'?'h2':'h3';inner=`<${h}>${esc(b.t)}</${h}><p>${esc(b.x)}</p>`}
-    return `<section data-i="${i}" style="--p:${b.p}px${b.bg?';background:'+b.bg:''}">${inner}</section>`;
+    }else{
+      const a=b.t.split('|').map(esc),x=b.x.split('|').map(esc),trio=cells=>`<div class="trio">${cells.join('')}</div>`;
+      inner={
+        navbar:()=>`<nav class="nv"><b>${esc(b.t)}</b>${x.map((l,j)=>`<a href="#s${Math.min(i+j+1,last)}">${l}</a>`).join('')}</nav>`,
+        hero:()=>`<h2>${esc(b.t)}</h2><p>${esc(b.x)}</p>`,
+        text:()=>`<h3>${esc(b.t)}</h3><p>${esc(b.x)}</p>`,
+        features:()=>trio(a.map((h,j)=>`<div><h3>${h}</h3><p>${x[j]||''}</p></div>`)),
+        gallery:()=>`<h3>${esc(b.t)}</h3>`+trio(x.map((l,j)=>`<div class="art" style="--d:${135+j*70}deg">${l}</div>`)),
+        stats:()=>trio(a.map((n,j)=>`<div><h2>${n}</h2><p>${x[j]||''}</p></div>`)),
+        testimonials:()=>trio(a.map((q,j)=>`<div><blockquote>${q}</blockquote><small>${x[j]||''}</small></div>`)),
+        faq:()=>a.map((q,j)=>`<details><summary>${q}</summary><p>${x[j]||''}</p></details>`).join(''),
+        footer:()=>`<small>${esc(b.t)}</small>`
+      }[b.k]();
+    }
+    return `<section id="s${i}" data-i="${i}" style="--p:${b.p}px${b.bg?';background:'+b.bg:''}">${inner}</section>`;
   }).join('\n');
   return {css,js,markup};
 }
-const html=()=>{const p=build();return `<!doctype html>\n<html lang="en">\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>My MotionForge page</title>\n<style>body{margin:0;background:${page.theme.bg}}\n${p.css}</style>\n<div class="pg">\n${p.markup}\n</div>\n${p.js}`};
+const html=()=>{const p=build();return `<!doctype html>\n<html lang="en">\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>My MotionForge page</title>\n<style>html{scroll-behavior:smooth}body{margin:0;background:${page.theme.bg}}\n${p.css}</style>\n<div class="pg">\n${p.markup}\n</div>\n${p.js}`};
 
 document.body.insertAdjacentHTML('beforeend',`<main id="composer" hidden><h2>Section composer</h2>
 <div class="bar">${Object.keys(TPL).map(n=>`<button data-c="tpl">${n}</button>`).join('')}<button data-c="undo">Undo</button><select id="cw" aria-label="Preview width"><option value="100%">Desktop</option><option value="768px">Tablet</option><option value="375px">Mobile</option></select><button data-c="copy">Copy HTML</button><button data-c="download">Download HTML</button></div>
@@ -45,16 +71,16 @@ document.body.insertAdjacentHTML('beforeend',`<main id="composer" hidden><h2>Sec
 <div class="work"><aside><select id="kind" aria-label="Section or component"><optgroup label="Sections">${Object.entries(NEW).map(([k,n])=>`<option value="${k}">${n[0]}</option>`).join('')}</optgroup><optgroup label="Components">${Object.entries(C).map(([k,c])=>`<option value="${k}">${c.name}</option>`).join('')}</optgroup></select> <button data-c="add">Add</button><ol id="layers"></ol></aside><div class="frame"><div id="canvas" class="pg"></div></div><aside><h3>Selected</h3><div id="insp"></div><h3>Page theme</h3><div id="theme"></div></aside></div></main><style id="page-css"></style>`);
 const root=$('#composer');
 
-const field=(label,attr,val,type='text',extra='')=>`<label>${label}<input ${attr} type="${type}" value="${esc(val)}" ${extra}></label>`;
+const field=(label,attr,val,type='text',extra='')=>`<label>${label}<input ${attr} type="${type}" ${extra} value="${esc(val)}"></label>`;
 function panels(){
   $('#layers').innerHTML=page.blocks.map((b,i)=>`<li draggable="true" data-i="${i}"><button data-c="sel" aria-pressed="${i===sel}">${NEW[b.k]?NEW[b.k][0]:C[b.k].name}</button><button data-c="up" aria-label="Move up">↑</button><button data-c="down" aria-label="Move down">↓</button><button data-c="dup" aria-label="Duplicate">⧉</button><button data-c="del" aria-label="Delete">✕</button></li>`).join('')||'<li>Add a section to start.</li>';
   const b=page.blocks[sel];let h='';
   if(b){
     const c=C[b.k];
-    if(!c)h+=field(b.k==='features'?'Titles, split by |':'Title','data-k="t"',b.t)+(b.k==='footer'?'':field('Text','data-k="x"',b.x));
+    if(!c)h+=NEW[b.k][3].map((l,j)=>field(l,`data-k="${j?'x':'t'}"`,j?b.x:b.t)).join('');
     else{
       if(c.html.includes('$'))h+=field('Label','data-k="t"',b.t);
-      for(const [k,l,min,max,step] of V)if(c.css.includes('var(--'+k))h+=field(l,`data-v="${k}"`,vars(b)[k],step?'range':'color',step?`min="${min}" max="${max}" step="${step}"`:'');
+      for(const [k,l,min,max,step] of V)if(c.css.includes('var(--'+k)&&!(k==='z'&&/onpointermove/.test(c.js||'')))h+=field(l,`data-v="${k}"`,vars(b)[k],step?'range':'color',step?`min="${min}" max="${max}" step="${step}"`:'');
     }
     h+=field('Background','data-k="bg"',b.bg||page.theme.bg,'color')+field('Spacing','data-k="p"',b.p,'range','min="0" max="160"')+'<button data-c="reset-colors">Use theme colors</button>';
   }
@@ -82,6 +108,8 @@ async function copy(btn){
 }
 
 root.addEventListener('click',e=>{
+  // Page links work in the export; inside the editor they must not change the route.
+  if(e.target.closest('#canvas a'))e.preventDefault();
   const s=e.target.closest('#canvas [data-i]');
   if(s){sel=+s.dataset.i;panels();const o=$('#canvas .sel');o&&o.classList.remove('sel');s.classList.add('sel');return}
   const btn=e.target.closest('button'),c=btn&&btn.dataset.c;if(!c)return;
@@ -96,7 +124,7 @@ root.addEventListener('click',e=>{
     snapshot();
     if(c==='del'){B.splice(i,1);sel=Math.max(0,i-1)}
     if(c==='dup'){B.splice(i+1,0,clone(B[i]));sel=i+1}
-    if(c==='add'){const k=$('#kind').value,n=NEW[k];B.push(n?S(k,n[1],n[2]):S(k,'Get started'));sel=B.length-1}
+    if(c==='add'){const k=$('#kind').value,block=NEW[k]?N(k):S(k,'Get started');if(k==='navbar'){B.unshift(block);sel=0}else{B.push(block);sel=B.length-1}}
     if(c==='tpl'){page=clone(TPL[btn.textContent]);sel=0}
     if(c==='reset-colors'&&B[sel]){delete B[sel].v.a;delete B[sel].v.b;B[sel].bg=''}
   }
