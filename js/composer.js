@@ -1,6 +1,8 @@
 (() => {
 const $=s=>document.querySelector(s);
 const C=Object.fromEntries(MF.map(([id,name,,html,css,js])=>[id,{name,html,css,js}]));
+// Style Forge blocks carry their own markup and CSS.
+const get=b=>b.k==='forge'?{name:'Forged element',html:b.html,css:b.css,forged:true}:C[b.k];
 const esc=s=>String(s).replace(/[&<>{}"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const D={r:14,s:2,g:18,f:16,z:1,m:0,lw:0,lc:'#ffffff'},U={r:'px',s:'s',g:'px',f:'px'};
 const V=[['a','Primary'],['b','Secondary'],['r','Radius',0,40,1],['s','Duration',.3,8,.1],['g','Glow',0,50,1],['f','Font size',12,28,1],['z','Size',.5,1.8,.05],['m','Outer spacing',0,60,1],['lw','Border width',0,12,1],['lc','Border color']];
@@ -31,20 +33,20 @@ let page,sel=0,drag,cleanups=[],past=[];
 try{page=JSON.parse(localStorage.getItem('mf-page'))}catch{}
 page=page||clone(TPL['Developer portfolio']);
 // Drop blocks saved earlier for components that no longer exist.
-page.blocks=page.blocks.filter(b=>NEW[b.k]||C[b.k]);
+page.blocks=page.blocks.filter(b=>NEW[b.k]||get(b));
 const snapshot=()=>past.push(JSON.stringify(page));
 const vars=b=>({...D,a:page.theme.a,b:page.theme.b,...b.v});
 const stop=()=>cleanups.splice(0).forEach(f=>f());
 
 function build(){
   const t=page.theme,last=page.blocks.length-1;let js='';
-  let css=`.pg{container-type:inline-size;background:${t.bg};color:${t.fg};font:16px/1.5 ${FONTS[t.font]}}.pg section{padding:var(--p) 24px;text-align:center}.pg h2{font-size:clamp(32px,8cqw,72px);line-height:1.05;margin:0 0 12px}.pg .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.pg .trio>div{border:1px solid ${t.a};border-radius:14px;padding:16px}.pg .cmp{display:grid;place-items:center}.pg .nv{display:flex;flex-wrap:wrap;align-items:center;gap:20px;text-align:left}.pg .nv b{margin-right:auto;font-size:20px}.pg .nv a{color:inherit;text-decoration:none;font-weight:600}.pg .art{min-height:180px;display:flex;align-items:flex-end;background:linear-gradient(var(--d),${t.a},${t.b});color:#fff;font-weight:700}.pg blockquote{margin:0 0 10px}.pg details{max-width:640px;margin:8px auto;padding:12px 16px;text-align:left;border:1px solid ${t.a};border-radius:12px}.pg summary{cursor:pointer;font-weight:700}@container (max-width:600px){.pg .trio{grid-template-columns:1fr}}`;
+  let css=`.pg{container-type:inline-size;background:${t.bg};color:${t.fg};font:16px/1.5 ${FONTS[t.font]}}.pg section{padding:var(--p) 24px;text-align:center}.pg h2{font-size:clamp(32px,8cqw,72px);line-height:1.05;margin:0 0 12px}.pg .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.pg .trio>div{border:1px solid ${t.a};border-radius:14px;padding:16px}.pg .cmp{display:grid;place-items:center;text-align:left}.pg .nv{display:flex;flex-wrap:wrap;align-items:center;gap:20px;text-align:left}.pg .nv b{margin-right:auto;font-size:20px}.pg .nv a{color:inherit;text-decoration:none;font-weight:600}.pg .art{min-height:180px;display:flex;align-items:flex-end;background:linear-gradient(var(--d),${t.a},${t.b});color:#fff;font-weight:700}.pg blockquote{margin:0 0 10px}.pg details{max-width:640px;margin:8px auto;padding:12px 16px;text-align:left;border:1px solid ${t.a};border-radius:12px}.pg summary{cursor:pointer;font-weight:700}@container (max-width:600px){.pg .trio{grid-template-columns:1fr}}`;
   const markup=page.blocks.map((b,i)=>{
-    const c=C[b.k];let inner;
+    const c=get(b);let inner;
     if(c){
       css+=`\n.c${i}{${Object.entries(vars(b)).map(([k,x])=>`--${k}:${x}${U[k]||''}`).join(';')}}\n`+c.css.replace(/&/g,'.c'+i);
       if(c.js)js+=`<script>((el)=>{${c.js}})(document.querySelector('.c${i}'))<\/script>\n`;
-      inner=`<div class="cmp"><div class="c${i}">${c.html.replace('$',()=>esc(b.t||'Forge'))}</div></div>`;
+      inner=`<div class="cmp"><div class="c${i}">${c.forged?c.html:c.html.replace('$',()=>esc(b.t||'Forge'))}</div></div>`;
     }else{
       const a=b.t.split('|').map(esc),x=b.x.split('|').map(esc),trio=cells=>`<div class="trio">${cells.join('')}</div>`;
       inner={
@@ -73,11 +75,12 @@ const root=$('#composer');
 
 const field=(label,attr,val,type='text',extra='')=>`<label>${label}<input ${attr} type="${type}" ${extra} value="${esc(val)}"></label>`;
 function panels(){
-  $('#layers').innerHTML=page.blocks.map((b,i)=>`<li draggable="true" data-i="${i}"><button data-c="sel" aria-pressed="${i===sel}">${NEW[b.k]?NEW[b.k][0]:C[b.k].name}</button><button data-c="up" aria-label="Move up">↑</button><button data-c="down" aria-label="Move down">↓</button><button data-c="dup" aria-label="Duplicate">⧉</button><button data-c="del" aria-label="Delete">✕</button></li>`).join('')||'<li>Add a section to start.</li>';
+  $('#layers').innerHTML=page.blocks.map((b,i)=>`<li draggable="true" data-i="${i}"><button data-c="sel" aria-pressed="${i===sel}">${NEW[b.k]?NEW[b.k][0]:get(b).name}</button><button data-c="up" aria-label="Move up">↑</button><button data-c="down" aria-label="Move down">↓</button><button data-c="dup" aria-label="Duplicate">⧉</button><button data-c="del" aria-label="Delete">✕</button></li>`).join('')||'<li>Add a section to start.</li>';
   const b=page.blocks[sel];let h='';
   if(b){
-    const c=C[b.k];
+    const c=get(b);
     if(!c)h+=NEW[b.k][3].map((l,j)=>field(l,`data-k="${j?'x':'t'}"`,j?b.x:b.t)).join('');
+    else if(c.forged)h+='<p>To restyle this, edit it in Style Forge and add it again.</p>';
     else{
       if(c.html.includes('$'))h+=field('Label','data-k="t"',b.t);
       for(const [k,l,min,max,step] of V)if(c.css.includes('var(--'+k)&&!(k==='z'&&/onpointermove/.test(c.js||'')))h+=field(l,`data-v="${k}"`,vars(b)[k],step?'range':'color',step?`min="${min}" max="${max}" step="${step}"`:'');
@@ -147,6 +150,21 @@ $('#detail').addEventListener('click',e=>{
   const v={};let t='Forge';
   document.querySelectorAll('#controls input').forEach(n=>{if(n.dataset.k==='t')t=n.value;else v[n.dataset.k]=n.value});
   snapshot();page.blocks.push(S(location.hash.slice(1),t,'',v));sel=page.blocks.length-1;location.hash='composer';
+});
+
+// Style Forge loads after this file, so add its button once every script has run.
+function sendForged(){
+  const el=$('#fg-stage > *').cloneNode(true);el.classList.remove('held');
+  const id=Date.now().toString(36);
+  // Scope the styles to this block and give its keyframes a unique name.
+  const css=$('#fg-live').textContent.replace(/:is\(:hover,\.held\)/g,':hover').replace(/\.forge-el/g,'& .forge-el').replace(/forge-(pulse|flow|float|wiggle)/g,`forge-$1-${id}`);
+  snapshot();page.blocks.push({...S('forge'),html:el.outerHTML,css});sel=page.blocks.length-1;location.hash='composer';
+}
+setTimeout(()=>{
+  const next=$('#forge [data-do=download]');
+  if(!next)return;
+  next.insertAdjacentHTML('afterend','<button id="fg-send">Add to composer</button>');
+  $('#fg-send').onclick=sendForged;
 });
 
 function route(){
