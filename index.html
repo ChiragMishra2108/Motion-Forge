@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MotionForge</title>
-<meta name="claude:search" content="MotionForge is a free studio of animated web components and ready-made elements like navbars, forms and modals, with a Style Forge, templates, an effects lab and a page composer that export CSS, React or Tailwind code.">
+<meta name="claude:search" content="MotionForge is a free studio of animated web components with a freeform drawing canvas, a Style Forge, templates, an effects lab and a page composer that export HTML, CSS, React or Tailwind code.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Space+Grotesk:wght@400;700&family=Unbounded:wght@800&display=swap">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/composer.css">
@@ -17,7 +17,7 @@
 <style id="live-css"></style>
 </head>
 <body>
-<header><a href="#">◆ MotionForge</a><a href="#library">Components</a><a href="#templates">Templates</a><a href="#lab">Effects Lab</a><a href="#composer">Composer</a><a href="#docs">Docs</a><input id="q" type="search" placeholder="Search components (Ctrl+K)" aria-label="Search components"></header>
+<header><a href="#">◆ MotionForge</a><a href="#library">Components</a><a href="#create">Free Canvas</a><a href="#templates">Templates</a><a href="#lab">Effects Lab</a><a href="#composer">Composer</a><a href="#docs">Docs</a><input id="q" type="search" placeholder="Search components (Ctrl+K)" aria-label="Search components"></header>
 <main id="front">
 <canvas id="scene" aria-hidden="true"></canvas>
 <section class="ch"><h1><span>Make it</span> <span>move.</span></h1><div class="meta"><span class="num">MOTIONFORGE · FREE</span><p>Live components, graphics and a page builder. Tune anything, copy the code.</p><div id="demo" class="mf-magnetic"><button>Open the library</button></div></div></section>
@@ -54,5 +54,6 @@
 <script src="js/scene.js"></script>
 <script src="js/studio.js"></script>
 <script src="js/templates.js"></script>
+<script src="js/canvas.js"></script>
 </body>
 </html>
