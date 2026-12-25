@@ -12,3 +12,5 @@ body #demo{padding:12px}
 body #home #chips{box-sizing:border-box}
 /* Wide elements must fit their library card. */
 #grid .mf-herobanner>div{box-sizing:border-box}
+/* The site's bold link style must not leak into previews, or they differ from the copied code. */
+[class^=mf-] a,#canvas .cmp a{font-weight:inherit}
