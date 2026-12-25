@@ -7,9 +7,8 @@
 .scroll{overflow-x:auto}
 td,th{text-align:left;padding:6px 14px 6px 0}
 @media(max-width:620px){header>a:first-child{flex-basis:100%}}
-/* Keep the floating dock clear of the hero buttons and inside phone screens. */
 body{overflow-x:clip}
-body .hero{min-height:max(560px,calc(100svh - 70px));padding:24px 16px 100px}
-body .hero h1{margin:8px 0;font-size:clamp(34px,min(9.5vw,11vh),136px)}
 body #demo{padding:12px}
 body #home #chips{box-sizing:border-box}
+/* Wide elements must fit their library card. */
+#grid .mf-herobanner>div{box-sizing:border-box}
