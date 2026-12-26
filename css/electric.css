@@ -41,8 +41,9 @@ body .banner .eyebrow,body #fg-panel summary,body #docs h3{color:var(--pop)}
 #lab .banner canvas{filter:hue-rotate(160deg) saturate(3) brightness(1.3)}
 #composer .banner canvas{filter:saturate(2.4) brightness(1.2)}
 #docs .banner canvas{filter:hue-rotate(250deg) saturate(3) brightness(1.3)}
-body :is(#tabs,#fx-tabs,#fx-bar,.fg-row,.fc-row,.bar,.tgrid,#detail aside) :is(button,label,select),body #flt,body #width{background:#1a1240;color:#fff;border:2px solid #ffffffb3;border-radius:99px;box-shadow:3px 3px 0 var(--pop2);font-weight:700;transition:translate .15s,box-shadow .15s}
-body :is(#tabs,#fx-tabs,#fx-bar,.fg-row,.fc-row,.bar,.tgrid,#detail aside) :is(button,label):hover{translate:-2px -2px;box-shadow:6px 6px 0 var(--pop2)}
+/* Buttons and menus only: control labels keep their plain rows. */
+body :is(#tabs,#fx-tabs,#fx-bar,.fg-row,.fc-row,.bar,.tgrid,#detail aside) :is(button,select),body .fc-row label,body #flt,body #width{background:#1a1240;color:#fff;border:2px solid #ffffffb3;border-radius:99px;box-shadow:3px 3px 0 var(--pop2);font-weight:700;transition:translate .15s,box-shadow .15s}
+body :is(#tabs,#fx-tabs,#fx-bar,.fg-row,.fc-row,.bar,.tgrid,#detail aside) button:hover,body .fc-row label:hover{translate:-2px -2px;box-shadow:6px 6px 0 var(--pop2)}
 body :is(#tabs,#fx-tabs,.fg-row,.fc-row) button[aria-pressed=true]{background:var(--pop);border-color:#0b0710;color:#0b0710}
 
 /* Spinning stickers, like the component cards */
