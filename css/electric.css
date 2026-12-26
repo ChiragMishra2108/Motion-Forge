@@ -1,0 +1,46 @@
+/* Electric look for every page. Loaded last so it overrides the earlier themes. */
+@property --front-glow{syntax:'<color>';inherits:true;initial-value:#ff2e9366}
+body{--pop:#d4ff3f;--pop2:#ff2e93;--glow:#ff2e9340;transition:--front-glow .8s}
+body,header,body::before,body:has(#home[hidden]),body:has(#home[hidden]) header,body:has(#home[hidden])::before,body:has(#front:not([hidden])),body:has(#front:not([hidden])) header,body:has(#front:not([hidden]))::before{background:#100a28}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(55% 60% at 82% 8%,var(--glow),transparent 70%),radial-gradient(45% 55% at 0 100%,#3a46ff40,transparent 70%)}
+body:has(#front:not([hidden]))::after{display:none}
+body:has(#lab:not([hidden])){--pop:#00e0ff;--pop2:#3a46ff;--glow:#00c2d94d}
+body:has(#composer:not([hidden])){--pop:#ffd500;--pop2:#ff6a00;--glow:#ff6a0045}
+body:has(#create:not([hidden])){--pop:#ff2e93;--pop2:#7b2ff7;--glow:#7b2ff766}
+body:has(#templates:not([hidden])){--pop:#00e0ff;--pop2:#ff2e93;--glow:#3a46ff66}
+body:has(#docs:not([hidden])){--pop:#d4ff3f;--pop2:#3a46ff;--glow:#3a46ff55}
+
+/* Navigation: three menus */
+header{overflow:visible}
+.nm{position:relative}
+.nm>button{padding:8px 18px;border:2px solid #ffffffb3;border-radius:99px;background:none;color:#fff;font:700 15px 'Space Grotesk',system-ui,sans-serif;cursor:pointer}
+.nm.here>button{background:var(--pop);border-color:#0b0710;color:#0b0710}
+.nm>div{position:absolute;top:100%;left:0;z-index:30;display:none;flex-direction:column;min-width:180px;padding:8px;background:#fff;border:3px solid #0b0710;border-radius:18px;box-shadow:6px 6px 0 #0b0710}
+.nm:hover>div,.nm:focus-within>div,.nm.open>div{display:flex}
+body header:has(#q) .nm>div a[href]{padding:9px 12px;border-radius:10px;color:#0b0710;font-size:15px;text-decoration:none}
+body header:has(#q) .nm>div a[href]:hover,body header:has(#q) .nm>div a[href][aria-current]{background:#d4ff3f}
+@media(max-width:620px){.nm:last-of-type>div{left:auto;right:0}}
+
+/* Front page */
+#front::before{background:radial-gradient(55% 65% at 74% 38%,var(--front-glow),transparent 72%),radial-gradient(40% 50% at 8% 100%,#3a46ff55,transparent 70%)}
+#front .ch:nth-of-type(1){--pop:#d4ff3f;--pop2:#ff2e93}
+#front .ch:nth-of-type(2){--pop:#00e0ff;--pop2:#3a46ff}
+#front .ch:nth-of-type(3){--pop:#ff2e93;--pop2:#7b2ff7}
+#front .ch:nth-of-type(4){--pop:#ffd500;--pop2:#ff6a00}
+/* Finish the headline animation once the line is fully on screen. */
+#front h2 span{animation-range:entry 0% entry 100%}
+#front h1 span+span,#front h2 span+span{background:none;color:var(--pop);-webkit-text-fill-color:var(--pop);text-shadow:.055em .055em 0 var(--pop2)}
+.meta a,#front #demo button{border:3px solid #0b0710;border-radius:99px;background:var(--pop);color:#0b0710;box-shadow:6px 6px 0 var(--pop2)}
+.meta a:hover{background:#fff}
+
+/* Page headings, panels and buttons */
+body #detail>h2,body #forge>h2,body #create>h2,body #templates>h2,body #lab .banner h2,body #composer .banner h2,body #docs .banner h2{color:var(--pop);font:900 clamp(40px,7vw,96px)/.95 'Archivo','Arial Black',sans-serif;font-stretch:125%;text-transform:uppercase;text-shadow:.055em .055em 0 var(--pop2)}
+body .banner,body #lab aside,body #composer aside,body #detail aside,body #fc-insp,body #fg-panel,body .tgrid article,body pre{background:#1a1240d9;border:2px solid #ffffff22;border-radius:22px}
+body .banner .eyebrow,body #fg-panel summary,body #docs h3{color:var(--pop)}
+#lab .banner canvas{filter:hue-rotate(160deg) saturate(3) brightness(1.3)}
+#composer .banner canvas{filter:saturate(2.4) brightness(1.2)}
+#docs .banner canvas{filter:hue-rotate(250deg) saturate(3) brightness(1.3)}
+/* Buttons and menus only: control labels keep their plain rows. */
+body :is(#tabs,#fx-tabs,#fx-bar,.fg-row,.fc-row,.bar,.tgrid,#detail aside) :is(button,select),body .fc-row label,body #flt,body #width{background:#1a1240;color:#fff;border:2px solid #ffffffb3;border-radius:99px;box-shadow:3px 3px 0 var(--pop2);font-weight:700;transition:translate .15s,box-shadow .15s}
+body :is(#tabs,#fx-tabs,#fx-bar,.fg-row,.fc-row,.bar,.tgrid,#detail aside) button:hover,body .fc-row label:hover{translate:-2px -2px;box-shadow:6px 6px 0 var(--pop2)}
+body :is(#tabs,#fx-tabs,.fg-row,.fc-row) button[aria-pressed=true]{background:var(--pop);border-color:#0b0710;color:#0b0710}
