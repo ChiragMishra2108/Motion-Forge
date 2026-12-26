@@ -24,10 +24,12 @@ void main(){
  float f=3.6-p.z;vec2 q=p.xy*2.3/f;q.x/=asp;
  if(asp<1.)q*=asp*1.25;
  gl_Position=vec4(q+vec2(asp>1.2?.4:0.,asp>1.2?0.:.3),0.,1.);
- gl_PointSize=dpr*(1.2+3.5*pow(a.z,6.))*3./f;
- vec3 col=mix(vec3(.93,.89,.82),vec3(.82,.52,.33),smoothstep(.2,.9,a.z));
- col=mix(col,vec3(.36,.62,.6),smoothstep(-.2,1.1,p.x*.6-p.y));
- c=vec4(col,clamp(1.35-f*.28,.08,.7));
+ gl_PointSize=dpr*(1.6+4.5*pow(a.z,6.))*3./f;
+ float h=fract(p.x*.24-p.y*.2+s*.23+a.z*.1);
+ vec3 P=vec3(1.,.18,.58),B=vec3(.27,.36,1.),C=vec3(0.,.9,1.);
+ vec3 col=h<.33?mix(P,B,h*3.):h<.66?mix(B,C,(h-.33)*3.):mix(C,P,(h-.66)*3.);
+ if(a.z>.92)col=vec3(.83,1.,.25);
+ c=vec4(col,clamp(1.6-f*.3,.15,.8));
 }`);
   add(gl.FRAGMENT_SHADER,'precision mediump float;varying vec4 c;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(c.rgb,c.a*smoothstep(.5,.15,d));}');
   gl.linkProgram(pr);gl.useProgram(pr);
