@@ -1,4 +1,4 @@
-// Site-wide electric look: grouped navigation, stickers and the front page glow.
+// Site-wide electric look: grouped navigation and the front page glow.
 (() => {
 function init(){
   const header=document.querySelector('header');
@@ -24,9 +24,6 @@ function init(){
     m.classList.toggle('here',here);
   });
   addEventListener('hashchange',mark);mark();
-
-  const C=['#d4ff3f','#00e0ff','#ff2e93','#ffd500'];
-  document.querySelectorAll('#front .ch,#lab,#composer,#forge,#create,#templates,#docs').forEach((el,i)=>el.insertAdjacentHTML('afterbegin',`<i class="stk star" aria-hidden="true" style="background:${C[(i+1)%4]}"></i><i class="stk box" aria-hidden="true" style="background:${C[(i+2)%4]}"></i>`));
 
   const front=document.querySelector('#front');
   const glow=()=>{

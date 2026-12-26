@@ -23,7 +23,6 @@ body header:has(#q) .nm>div a[href]:hover,body header:has(#q) .nm>div a[href][ar
 
 /* Front page */
 #front::before{background:radial-gradient(55% 65% at 74% 38%,var(--front-glow),transparent 72%),radial-gradient(40% 50% at 8% 100%,#3a46ff55,transparent 70%)}
-#front .ch{position:relative}
 #front .ch:nth-of-type(1){--pop:#d4ff3f;--pop2:#ff2e93}
 #front .ch:nth-of-type(2){--pop:#00e0ff;--pop2:#3a46ff}
 #front .ch:nth-of-type(3){--pop:#ff2e93;--pop2:#7b2ff7}
@@ -45,13 +44,3 @@ body .banner .eyebrow,body #fg-panel summary,body #docs h3{color:var(--pop)}
 body :is(#tabs,#fx-tabs,#fx-bar,.fg-row,.fc-row,.bar,.tgrid,#detail aside) :is(button,select),body .fc-row label,body #flt,body #width{background:#1a1240;color:#fff;border:2px solid #ffffffb3;border-radius:99px;box-shadow:3px 3px 0 var(--pop2);font-weight:700;transition:translate .15s,box-shadow .15s}
 body :is(#tabs,#fx-tabs,#fx-bar,.fg-row,.fc-row,.bar,.tgrid,#detail aside) button:hover,body .fc-row label:hover{translate:-2px -2px;box-shadow:6px 6px 0 var(--pop2)}
 body :is(#tabs,#fx-tabs,.fg-row,.fc-row) button[aria-pressed=true]{background:var(--pop);border-color:#0b0710;color:#0b0710}
-
-/* Spinning stickers, like the component cards */
-#lab,#composer,#forge,#create,#templates,#docs{position:relative}
-.stk{position:absolute;z-index:1;pointer-events:none;animation:stk 9s linear infinite}
-.stk.star{right:4%;top:22px;width:80px;height:80px;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
-.stk.box{right:16%;top:12px;width:42px;height:42px;border:4px solid #0b0710;border-radius:13px;animation-direction:reverse}
-#front .stk.star{right:9%;top:14%;width:92px;height:92px}
-#front .stk.box{right:auto;left:46%;top:9%;width:54px;height:54px}
-@keyframes stk{to{rotate:1turn}}
-@media(max-width:700px){.stk{scale:.5}}
