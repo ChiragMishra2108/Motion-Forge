@@ -19,7 +19,10 @@ testimonials:['Testimonials','Add a real quote here.|Another real quote.|One mor
 faq:['FAQ','Is it free?|Can I export it?','Add your answer here.|Add your answer here.',['Questions, split by |','Answers, split by |']],
 footer:['Footer','Made with MotionForge','',['Text']]
 };
-const S=(k,t='',x='',v={})=>({k,t,x,v,p:48,bg:''});
+// Link words that mean a section of another name.
+const ALIAS={work:'gallery',projects:'gallery',contact:'footer',visit:'footer',services:'features',words:'testimonials',menu:'gallery',home:'hero',numbers:'stats'};
+const uid=()=>Math.random().toString(36).slice(2,8);
+const S=(k,t='',x='',v={})=>({id:uid(),k,t,x,v,p:48,bg:''});
 const N=k=>S(k,NEW[k][1],NEW[k][2]);
 const T=(bg,a,b)=>({bg,a,b,fg:'#f1eefc',font:'Sans'});
 const TPL={
@@ -34,12 +37,23 @@ try{page=JSON.parse(localStorage.getItem('mf-page'))}catch{}
 page=page||clone(TPL['Developer portfolio']);
 // Drop blocks saved earlier for components that no longer exist.
 page.blocks=page.blocks.filter(b=>NEW[b.k]||get(b));
+page.blocks.forEach(b=>b.id=b.id||uid());
 const snapshot=()=>past.push(JSON.stringify(page));
 const vars=b=>({...D,a:page.theme.a,b:page.theme.b,...b.v});
 const stop=()=>cleanups.splice(0).forEach(f=>f());
+const name=b=>NEW[b.k]?NEW[b.k][0]:get(b).name;
+// The section a navbar link points to: the one chosen, else one matching its words, else the top.
+function target(nav,label,j){
+  const chosen=page.blocks.findIndex(b=>b.id===(nav.to||[])[j]);
+  if(chosen>=0)return chosen;
+  const word=label.trim().toLowerCase(),kind=ALIAS[word]||word;
+  let i=page.blocks.findIndex(b=>b.k===kind);
+  if(i<0&&word)i=page.blocks.findIndex(b=>b!==nav&&String(b.t).toLowerCase().includes(word));
+  return Math.max(i,0);
+}
 
 function build(){
-  const t=page.theme,last=page.blocks.length-1;let js='';
+  const t=page.theme;let js='';
   let css=`.pg{container-type:inline-size;background:${t.bg};color:${t.fg};font:16px/1.5 ${FONTS[t.font]}}.pg section{padding:var(--p) 24px;text-align:center}.pg h2{font-size:clamp(32px,8cqw,72px);line-height:1.05;margin:0 0 12px}.pg .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.pg .trio>div{border:1px solid ${t.a};border-radius:14px;padding:16px}.pg .cmp{display:grid;place-items:center;text-align:left}.pg .nv{display:flex;flex-wrap:wrap;align-items:center;gap:20px;text-align:left}.pg .nv b{margin-right:auto;font-size:20px}.pg .nv a{color:inherit;text-decoration:none;font-weight:600}.pg .art{min-height:180px;display:flex;align-items:flex-end;background:linear-gradient(var(--d),${t.a},${t.b});color:#fff;font-weight:700}.pg blockquote{margin:0 0 10px}.pg details{max-width:640px;margin:8px auto;padding:12px 16px;text-align:left;border:1px solid ${t.a};border-radius:12px}.pg summary{cursor:pointer;font-weight:700}@container (max-width:600px){.pg .trio{grid-template-columns:1fr}}`;
   const markup=page.blocks.map((b,i)=>{
     const c=get(b);let inner;
@@ -50,7 +64,7 @@ function build(){
     }else{
       const a=b.t.split('|').map(esc),x=b.x.split('|').map(esc),trio=cells=>`<div class="trio">${cells.join('')}</div>`;
       inner={
-        navbar:()=>`<nav class="nv"><b>${esc(b.t)}</b>${x.map((l,j)=>`<a href="#s${Math.min(i+j+1,last)}">${l}</a>`).join('')}</nav>`,
+        navbar:()=>`<nav class="nv" aria-label="Main"><b>${esc(b.t)}</b>${b.x.split('|').map((l,j)=>`<a href="#s${target(b,l,j)}">${esc(l)}</a>`).join('')}</nav>`,
         hero:()=>`<h2>${esc(b.t)}</h2><p>${esc(b.x)}</p>`,
         text:()=>`<h3>${esc(b.t)}</h3><p>${esc(b.x)}</p>`,
         features:()=>trio(a.map((h,j)=>`<div><h3>${h}</h3><p>${x[j]||''}</p></div>`)),
@@ -69,13 +83,12 @@ const html=()=>{const p=build();return `<!doctype html>\n<html lang="en">\n<meta
 
 document.body.insertAdjacentHTML('beforeend',`<main id="composer" hidden><h2>Section composer</h2>
 <div class="bar">${Object.keys(TPL).map(n=>`<button data-c="tpl">${n}</button>`).join('')}<button data-c="undo">Undo</button><select id="cw" aria-label="Preview width"><option value="100%">Desktop</option><option value="768px">Tablet</option><option value="375px">Mobile</option></select><button data-c="copy">Copy HTML</button><button data-c="download">Download HTML</button></div>
-<p>If Download does nothing (the Claude preview blocks it), use Copy HTML.</p>
 <div class="work"><aside><select id="kind" aria-label="Section or component"><optgroup label="Sections">${Object.entries(NEW).map(([k,n])=>`<option value="${k}">${n[0]}</option>`).join('')}</optgroup><optgroup label="Components">${Object.entries(C).map(([k,c])=>`<option value="${k}">${c.name}</option>`).join('')}</optgroup></select> <button data-c="add">Add</button><ol id="layers"></ol></aside><div class="frame"><div id="canvas" class="pg"></div></div><aside><h3>Selected</h3><div id="insp"></div><h3>Page theme</h3><div id="theme"></div></aside></div></main><style id="page-css"></style>`);
 const root=$('#composer');
 
 const field=(label,attr,val,type='text',extra='')=>`<label>${label}<input ${attr} type="${type}" ${extra} value="${esc(val)}"></label>`;
 function panels(){
-  $('#layers').innerHTML=page.blocks.map((b,i)=>`<li draggable="true" data-i="${i}"><button data-c="sel" aria-pressed="${i===sel}">${NEW[b.k]?NEW[b.k][0]:get(b).name}</button><button data-c="up" aria-label="Move up">↑</button><button data-c="down" aria-label="Move down">↓</button><button data-c="dup" aria-label="Duplicate">⧉</button><button data-c="del" aria-label="Delete">✕</button></li>`).join('')||'<li>Add a section to start.</li>';
+  $('#layers').innerHTML=page.blocks.map((b,i)=>`<li draggable="true" data-i="${i}"><button data-c="sel" aria-pressed="${i===sel}">${name(b)}</button><button data-c="up" aria-label="Move up">↑</button><button data-c="down" aria-label="Move down">↓</button><button data-c="dup" aria-label="Duplicate">⧉</button><button data-c="del" aria-label="Delete">✕</button></li>`).join('')||'<li>Add a section to start.</li>';
   const b=page.blocks[sel];let h='';
   if(b){
     const c=get(b);
@@ -85,6 +98,7 @@ function panels(){
       if(c.html.includes('$'))h+=field('Label','data-k="t"',b.t);
       for(const [k,l,min,max,step] of V)if(c.css.includes('var(--'+k)&&!(k==='z'&&/onpointermove/.test(c.js||'')))h+=field(l,`data-v="${k}"`,vars(b)[k],step?'range':'color',step?`min="${min}" max="${max}" step="${step}"`:'');
     }
+    if(b.k==='navbar')h+=b.x.split('|').map((l,j)=>`<label>“${esc(l)}” goes to<select data-to="${j}"><option value="">Automatic</option>${page.blocks.map((o,n)=>o===b?'':`<option value="${o.id}" ${o.id===(b.to||[])[j]?'selected':''}>${n+1}. ${name(o)}</option>`).join('')}</select></label>`).join('');
     h+=field('Background','data-k="bg"',b.bg||page.theme.bg,'color')+field('Spacing','data-k="p"',b.p,'range','min="0" max="160"')+'<button data-c="reset-colors">Use theme colors</button>';
   }
   $('#insp').innerHTML=h||'Nothing selected.';
@@ -126,17 +140,17 @@ root.addEventListener('click',e=>{
   else{
     snapshot();
     if(c==='del'){B.splice(i,1);sel=Math.max(0,i-1)}
-    if(c==='dup'){B.splice(i+1,0,clone(B[i]));sel=i+1}
+    if(c==='dup'){B.splice(i+1,0,{...clone(B[i]),id:uid()});sel=i+1}
     if(c==='add'){const k=$('#kind').value,block=NEW[k]?N(k):S(k,'Get started');if(k==='navbar'){B.unshift(block);sel=0}else{B.push(block);sel=B.length-1}}
     if(c==='tpl'){page=clone(TPL[btn.textContent]);sel=0}
     if(c==='reset-colors'&&B[sel]){delete B[sel].v.a;delete B[sel].v.b;B[sel].bg=''}
   }
   refresh();
 });
-root.addEventListener('focusin',e=>{if(e.target.matches('#insp input,#theme input,#theme select'))snapshot()});
+root.addEventListener('focusin',e=>{if(e.target.matches('#insp input,#insp select,#theme input,#theme select'))snapshot()});
 root.addEventListener('input',e=>{
-  const {k,v,t}=e.target.dataset,x=e.target.value,b=page.blocks[sel];
-  if(k)b[k]=x;else if(v)b.v[v]=x;else if(t)page.theme[t]=x;else return;
+  const {k,v,t,to}=e.target.dataset,x=e.target.value,b=page.blocks[sel];
+  if(k)b[k]=x;else if(v)b.v[v]=x;else if(t)page.theme[t]=x;else if(to!==undefined)(b.to=b.to||[])[to]=x;else return;
   draw();
 });
 root.addEventListener('dragstart',e=>{const li=e.target.closest('li');if(li){drag=+li.dataset.i;e.dataTransfer.setData('text/plain',drag)}});
@@ -152,7 +166,7 @@ $('#detail').addEventListener('click',e=>{
   snapshot();page.blocks.push(S(location.hash.slice(1),t,'',v));sel=page.blocks.length-1;location.hash='composer';
 });
 
-// Style Forge loads after this file, so add its button once every script has run.
+// Style Forge loads before this file, so its buttons already exist.
 function sendForged(){
   const el=$('#fg-stage > *').cloneNode(true);el.classList.remove('held');
   const id=Date.now().toString(36);
@@ -172,7 +186,6 @@ function route(){
   if(on){$('#home').hidden=true;refresh()}else stop();
 }
 $('#q').addEventListener('input',()=>{if(!root.hidden)location.hash=''});
-addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!root.hidden)location.hash=''});
 addEventListener('hashchange',route);
 route();
 })();
