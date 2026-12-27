@@ -14,3 +14,5 @@ body #home #chips{box-sizing:border-box}
 #grid .mf-herobanner>div{box-sizing:border-box}
 /* The site's bold link style must not leak into previews, or they differ from the copied code. */
 [class^=mf-] a,#canvas .cmp a{font-weight:inherit}
+/* Text padding on inputs squeezed color swatches to almost nothing. */
+aside input[type=color]{padding:0;height:28px}

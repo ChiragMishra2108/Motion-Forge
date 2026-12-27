@@ -30,7 +30,6 @@ function zip(files){
   return new Blob([...parts,...dir,end],{type:'application/zip'});
 }
 $('#tabs').insertAdjacentHTML('beforeend','<button id="zip">Download ZIP</button>');
-$('#tabs').insertAdjacentHTML('afterend','<p>Downloads work when you run the project yourself. The Claude preview may block them.</p>');
 $('#zip').onclick=()=>{
   const now=$('#tabs [aria-pressed=true]').dataset.fmt;
   const get=f=>{$(`[data-fmt="${f}"]`).click();return $('#code').textContent};
@@ -71,7 +70,6 @@ function route(){
 }
 const leave=()=>{if(/^#(lab|docs)$/.test(location.hash))location.hash=''};
 $('#q').addEventListener('input',leave);
-addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k')leave()});
 addEventListener('hashchange',route);
 route();filter();
 })();
