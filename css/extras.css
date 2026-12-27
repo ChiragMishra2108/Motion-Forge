@@ -16,3 +16,5 @@ body #home #chips{box-sizing:border-box}
 [class^=mf-] a,#canvas .cmp a{font-weight:inherit}
 /* Text padding on inputs squeezed color swatches to almost nothing. */
 aside input[type=color]{padding:0;height:28px}
+/* Long words such as "mathematics" must fit phone screens. */
+@media(max-width:620px){body main#lab .banner h2,body main#composer .banner h2,body main#docs .banner h2{font-size:30px;font-stretch:100%}}
