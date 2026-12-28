@@ -18,3 +18,6 @@ body #home #chips{box-sizing:border-box}
 aside input[type=color]{padding:0;height:28px}
 /* Long words such as "mathematics" must fit phone screens. */
 @media(max-width:620px){body main#lab .banner h2,body main#composer .banner h2,body main#docs .banner h2{font-size:30px;font-stretch:100%}}
+/* White on this pink was below the 4.5:1 text contrast minimum. */
+body #home #dice{color:#0b0710}
+#docs h3 a{text-decoration:underline}

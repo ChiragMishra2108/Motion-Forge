@@ -59,9 +59,12 @@ function recent(){
 const rows=MF.map(([id,name,cat,,css,js])=>`<tr><td><a href="#${id}">${name}</a></td><td>${cat}</td><td>${js?'Yes':'No'}</td><td>${[['a','primary'],['b','secondary'],['r','radius'],['s','duration'],['g','glow'],['f','font size']].filter(([k])=>css.includes('var(--'+k)).map(x=>x[1]).join(', ')}</td></tr>`).join('');
 document.body.insertAdjacentHTML('beforeend',`<main id="docs" hidden><h2>Documentation</h2>
 <h3>Use a component</h3><p>Open it, adjust the controls, choose a format and copy. For React, save the code as a .jsx or .tsx file and import its default export. React is the only dependency. No packages are needed for HTML or CSS.</p>
-<h3>Compose a page</h3><p>In the Composer, add sections or components, drag layers or use the arrows to reorder, then copy or download the HTML. The page saves in this browser.</p>
-<h3>Effects Lab</h3><p>Pick a studio, change its settings and copy the standalone HTML shown below the preview.</p>
-<h3>Accessibility</h3><p>This site stops CSS animation when your system asks for reduced motion. Copied components do not include that rule, so add it to your project:</p><pre><code>@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important } }</code></pre>
+<h3><a href="#forge">Style Forge</a></h3><p>Choose a button, card, input or badge, start from a ready look and change its fill, shape, shadow, type and motion. Copy HTML and CSS, React JSX, React TSX or React with Tailwind, save it for later, or add it to the Composer.</p>
+<h3><a href="#create">Free Canvas</a></h3><p>Add shapes, text, buttons and images, or draw by hand. Drag to move, use the corner dot to resize, and style each layer on the right. Code mode lets you write HTML, CSS and JavaScript with a live preview. Large images are shrunk before they are saved.</p>
+<h3><a href="#templates">Templates</a></h3><p>Ten starting pages. Using one replaces your Composer page, so it asks for a second click. One Undo in the Composer brings your page back.</p>
+<h3><a href="#composer">Composer</a></h3><p>Add sections or components and reorder them by dragging or with the arrows. Set the page title and description under Page theme. Each navbar link has a menu for where it goes. Copy or download the result as one HTML file.</p>
+<h3><a href="#lab">Effects Lab</a></h3><p>Pick a studio, change its settings and copy the standalone HTML shown below the preview.</p>
+<h3>Accessibility</h3><p>Copied components, effects and Forge elements stop their CSS animations when the visitor asks for reduced motion. Sample links and forms need real addresses and a server before you publish them.</p>
 <h3>Component reference</h3><div class="scroll"><table><tr><th>Name</th><th>Category</th><th>JavaScript</th><th>Adjustable</th></tr>${rows}</table></div></main>`);
 function route(){
   const on=location.hash==='#docs';$('#docs').hidden=!on;
