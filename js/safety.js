@@ -1,5 +1,5 @@
-// Warn when a save fails, shrink large images before they are stored,
-// and send Ctrl/Cmd+K to the component search. Loads before every other script.
+// Warn when a save fails, shrink large images before they are stored, send Ctrl/Cmd+K
+// to the component search and confirm before a template replaces the page. Loads first.
 (() => {
 const setItem=Storage.prototype.setItem;
 let note;
@@ -38,5 +38,15 @@ addEventListener('keydown',e=>{
   e.preventDefault();e.stopImmediatePropagation();
   if(location.hash!=='#library')location.hash='library';
   setTimeout(()=>document.querySelector('#q').focus(),60);
+},true);
+
+// A second click confirms. Published previews block confirm(), so the button asks instead.
+document.addEventListener('click',e=>{
+  const button=e.target.closest('[data-c=tpl],[data-tpl]');
+  if(!button||!e.isTrusted)return;
+  if(button.dataset.sure){button.textContent=button.dataset.sure;delete button.dataset.sure;return}
+  e.stopPropagation();
+  button.dataset.sure=button.textContent;button.textContent='Replace page? Click again';
+  setTimeout(()=>{if(button.dataset.sure){button.textContent=button.dataset.sure;delete button.dataset.sure}},4000);
 },true);
 })();
