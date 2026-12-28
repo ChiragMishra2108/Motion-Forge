@@ -5,6 +5,33 @@ MF.forEach(c=>{
   c[4]=c[4].replace(/padding:(\d+)px/,(m,n)=>{c.pad=+n;return `padding:calc(var(--pad,${n})*1px)`})
     +'&{margin:calc(var(--m,0)*1px)}&>*{zoom:var(--z,1)}&>:not(:focus-visible){outline:calc(var(--lw,0)*1px) var(--ls,solid) var(--lc,#fff)}';
 });
+// Accessibility and reduced-motion fixes, applied to the registry so previews and exports match.
+MF.forEach(c=>{
+  const[id,label]=c;
+  // Links need an href to be reachable by keyboard, and each nav region needs its own name.
+  c[3]=c[3].replace(/<a>/g,'<a href="#">').replace('<nav>',`<nav aria-label="${label}">`);
+  if(id==='tabbar')c[3]=c[3].replace(/<button/g,'<button role="tab"');
+  if(id==='login'||id==='newsletter'){
+    c[3]=c[3].replace(/^<div>/,'<form>').replace(/<\/div>$/,'</form>').replace('<input placeholder="$"','<input type="email" placeholder="$"');
+    c[4]=c[4].replace(/&>div\{/g,'&>form{');
+  }
+  if(id==='counter')c[5]=c[5].replace('go();el.onclick=go',"matchMedia('(prefers-reduced-motion: reduce)').matches?b.textContent='2500+':go();el.onclick=go");
+  c[4]+='@media (prefers-reduced-motion:reduce){& *,& ::before,& ::after{animation-name:none!important;transition:none!important}}';
+});
+// Demo links and forms inside previews must not navigate the site.
+const inPreview=e=>e.target.closest('[class^=mf-],#canvas');
+document.addEventListener('click',e=>{if(inPreview(e)&&e.target.closest('a[href="#"]'))e.preventDefault()},true);
+document.addEventListener('submit',e=>{if(inPreview(e))e.preventDefault()},true);
+// Page titles are the top heading for screen readers; code blocks scroll by keyboard.
+addEventListener('load',()=>setTimeout(()=>{
+  document.querySelectorAll('#pick,#detail>h2,#composer h2,#lab h2,#forge>h2,#create>h2,#templates>h2,#docs h2').forEach(h=>h.setAttribute('aria-level','1'));
+  document.querySelectorAll('pre').forEach(p=>p.tabIndex=0);
+}));
+// Strict TypeScript needs types on the callback parameters and bare variables in component scripts.
+const typed=js=>js
+  .replace(/\(([A-Za-z_$][\w$]*(?:\s*,\s*[A-Za-z_$][\w$]*)*)\)\s*=>/g,(m,list)=>'('+list.split(',').map(a=>a.trim()+': any').join(', ')+') =>')
+  .replace(/(?<![\w$.)])([A-Za-z_$][\w$]*)=>/g,'($1: any) =>')
+  .replace(/\blet ([^;()\[\]{}]+);/g,(m,list)=>'let '+list.split(',').map(d=>d.includes('=')?d:d.trim()+': any').join(',')+';');
 const D={a:'#7c5cff',b:'#00d4ff',r:14,s:2,g:18,f:16,z:1,pad:undefined,m:0,lw:0,lc:'#ffffff',ls:'solid'};
 const U={r:'px',s:'s',g:'px',f:'px'};
 const N={a:'Primary color',b:'Secondary color',r:'Radius',s:'Duration',g:'Glow or blur',f:'Font size',z:'Size',pad:'Padding',m:'Outer spacing',lw:'Border width',lc:'Border color',ls:'Border style'};
@@ -34,8 +61,8 @@ function code(){
   if(fmt==='CSS')return css;
   if(fmt==='HTML')return `<!doctype html>\n<meta charset="utf-8">\n<style>\nbody{margin:0;min-height:100vh;display:grid;place-items:center;background:#0d0a1c}\n${css}\n</style>\n<div class="${cls}">${inner}</div>\n`+(cur.js?`<script>((el)=>{${cur.js}})(document.querySelector('.${cls}'))<\/script>\n`:'');
   const ts=fmt==='React TSX',name='Mf'+cur.name.replace(/[^a-z0-9]/gi,'');
-  const jsx=inner.replace(/class=/g,'className=').replace(/tabindex=/g,'tabIndex=');
-  return (cur.js?'import { useEffect, useRef } from "react";\n\n':'')+`const css = \`\n${css}\n\`;\n\nexport default function ${name}() {\n`+(cur.js?`  const ref = useRef${ts?'<HTMLDivElement>':''}(null);\n  useEffect(() => ((el${ts?': any':''}) => {${cur.js}})(ref.current), []);\n`:'')+`  return (\n    <>\n      <style>{css}</style>\n      <div ${cur.js?'ref={ref} ':''}className="${cls}">${jsx}</div>\n    </>\n  );\n}\n`;
+  const jsx=inner.replace(/class=/g,'className=').replace(/tabindex="(\d+)"/g,'tabIndex={$1}');
+  return (cur.js?'import { useEffect, useRef } from "react";\n\n':'')+`const css = \`\n${css}\n\`;\n\nexport default function ${name}() {\n`+(cur.js?`  const ref = useRef${ts?'<HTMLDivElement>':''}(null);\n  useEffect(() => ((el${ts?': any':''}) => {${ts?typed(cur.js):cur.js}})(ref.current), []);\n`:'')+`  return (\n    <>\n      <style>{css}</style>\n      <div ${cur.js?'ref={ref} ':''}className="${cls}">${jsx}</div>\n    </>\n  );\n}\n`;
 }
 
 function draw(){

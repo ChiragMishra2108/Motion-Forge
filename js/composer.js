@@ -32,13 +32,14 @@ const TPL={
 'Agency':{theme:T('#120d08','#d19870','#8fb3aa'),blocks:[S('navbar','North Studio','Work|Services|Words'),S('hero','We design moving interfaces','A small studio for brands that like motion.'),S('chrome'),S('features','Brand|Web|Motion','Identity that holds up.|Sites that feel quick.|Movement with a reason.'),N('testimonials'),S('footer','hello@example.com')]}
 };
 const clone=o=>JSON.parse(JSON.stringify(o));
-let page,sel=0,drag,cleanups=[],past=[];
+let page,sel=0,drag,cleanups=[],past=[],batching=false;
 try{page=JSON.parse(localStorage.getItem('mf-page'))}catch{}
 page=page||clone(TPL['Developer portfolio']);
 // Drop blocks saved earlier for components that no longer exist.
 page.blocks=page.blocks.filter(b=>NEW[b.k]||get(b));
 page.blocks.forEach(b=>b.id=b.id||uid());
-const snapshot=()=>past.push(JSON.stringify(page));
+// Changes made in the same task, such as applying a template, undo as one step.
+const snapshot=()=>{if(batching)return;batching=true;setTimeout(()=>batching=false);past.push(JSON.stringify(page))};
 const vars=b=>({...D,a:page.theme.a,b:page.theme.b,...b.v});
 const stop=()=>cleanups.splice(0).forEach(f=>f());
 const name=b=>NEW[b.k]?NEW[b.k][0]:get(b).name;
@@ -51,10 +52,16 @@ function target(nav,label,j){
   if(i<0&&word)i=page.blocks.findIndex(b=>b!==nav&&String(b.t).toLowerCase().includes(word));
   return Math.max(i,0);
 }
+// Page title and description: what was typed, else taken from the page itself.
+function meta(){
+  const hero=page.blocks.find(b=>b.k==='hero'),nav=page.blocks.find(b=>b.k==='navbar');
+  const title=page.theme.title||(nav&&nav.t)||(hero&&hero.t)||'My page';
+  return{title,hero,desc:page.theme.desc||(hero&&hero.x)||title};
+}
 
 function build(){
-  const t=page.theme;let js='';
-  let css=`.pg{container-type:inline-size;background:${t.bg};color:${t.fg};font:16px/1.5 ${FONTS[t.font]}}.pg section{padding:var(--p) 24px;text-align:center}.pg h2{font-size:clamp(32px,8cqw,72px);line-height:1.05;margin:0 0 12px}.pg .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.pg .trio>div{border:1px solid ${t.a};border-radius:14px;padding:16px}.pg .cmp{display:grid;place-items:center;text-align:left}.pg .nv{display:flex;flex-wrap:wrap;align-items:center;gap:20px;text-align:left}.pg .nv b{margin-right:auto;font-size:20px}.pg .nv a{color:inherit;text-decoration:none;font-weight:600}.pg .art{min-height:180px;display:flex;align-items:flex-end;background:linear-gradient(var(--d),${t.a},${t.b});color:#fff;font-weight:700}.pg blockquote{margin:0 0 10px}.pg details{max-width:640px;margin:8px auto;padding:12px 16px;text-align:left;border:1px solid ${t.a};border-radius:12px}.pg summary{cursor:pointer;font-weight:700}@container (max-width:600px){.pg .trio{grid-template-columns:1fr}}`;
+  const t=page.theme,first=meta().hero;let js='';
+  let css=`.pg{container-type:inline-size;background:${t.bg};color:${t.fg};font:16px/1.5 ${FONTS[t.font]}}.pg section{padding:var(--p) 24px;text-align:center}.pg h1,.pg h2{margin:0 0 12px;padding:0;background:none;color:inherit;font-family:inherit;font-weight:700;font-size:clamp(32px,8cqw,72px);line-height:1.05;letter-spacing:normal}.pg .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.pg .trio>div{border:1px solid ${t.a};border-radius:14px;padding:16px}.pg .cmp{display:grid;place-items:center;text-align:left}.pg .nv{display:flex;flex-wrap:wrap;align-items:center;gap:20px;text-align:left}.pg .nv b{margin-right:auto;font-size:20px}.pg .nv a{color:inherit;text-decoration:none;font-weight:600}.pg .art{min-height:180px;display:flex;align-items:flex-end;background:linear-gradient(var(--d),${t.a},${t.b});color:#fff;font-weight:700}.pg blockquote{margin:0 0 10px}.pg details{max-width:640px;margin:8px auto;padding:12px 16px;text-align:left;border:1px solid ${t.a};border-radius:12px}.pg summary{cursor:pointer;font-weight:700}@container (max-width:600px){.pg .trio{grid-template-columns:1fr}}`;
   const markup=page.blocks.map((b,i)=>{
     const c=get(b);let inner;
     if(c){
@@ -65,7 +72,7 @@ function build(){
       const a=b.t.split('|').map(esc),x=b.x.split('|').map(esc),trio=cells=>`<div class="trio">${cells.join('')}</div>`;
       inner={
         navbar:()=>`<nav class="nv" aria-label="Main"><b>${esc(b.t)}</b>${b.x.split('|').map((l,j)=>`<a href="#s${target(b,l,j)}">${esc(l)}</a>`).join('')}</nav>`,
-        hero:()=>`<h2>${esc(b.t)}</h2><p>${esc(b.x)}</p>`,
+        hero:()=>{const h=b===first?'h1':'h2';return `<${h}>${esc(b.t)}</${h}><p>${esc(b.x)}</p>`},
         text:()=>`<h3>${esc(b.t)}</h3><p>${esc(b.x)}</p>`,
         features:()=>trio(a.map((h,j)=>`<div><h3>${h}</h3><p>${x[j]||''}</p></div>`)),
         gallery:()=>`<h3>${esc(b.t)}</h3>`+trio(x.map((l,j)=>`<div class="art" style="--d:${135+j*70}deg">${l}</div>`)),
@@ -79,7 +86,12 @@ function build(){
   }).join('\n');
   return {css,js,markup};
 }
-const html=()=>{const p=build();return `<!doctype html>\n<html lang="en">\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>My MotionForge page</title>\n<style>html{scroll-behavior:smooth}body{margin:0;background:${page.theme.bg}}\n${p.css}</style>\n<div class="pg">\n${p.markup}\n</div>\n${p.js}`};
+function html(){
+  const p=build(),m=meta();
+  // Without a hero there is no visible main heading, so add one for screen readers and search.
+  const hidden=m.hero?'':`<h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">${esc(m.title)}</h1>\n`;
+  return `<!doctype html>\n<html lang="en">\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>${esc(m.title)}</title>\n<meta name="description" content="${esc(m.desc)}">\n<style>html{scroll-behavior:smooth}body{margin:0;background:${page.theme.bg}}\n${p.css}</style>\n<div class="pg">\n${hidden}${p.markup}\n</div>\n${p.js}`;
+}
 
 document.body.insertAdjacentHTML('beforeend',`<main id="composer" hidden><h2>Section composer</h2>
 <div class="bar">${Object.keys(TPL).map(n=>`<button data-c="tpl">${n}</button>`).join('')}<button data-c="undo">Undo</button><select id="cw" aria-label="Preview width"><option value="100%">Desktop</option><option value="768px">Tablet</option><option value="375px">Mobile</option></select><button data-c="copy">Copy HTML</button><button data-c="download">Download HTML</button></div>
@@ -102,7 +114,8 @@ function panels(){
     h+=field('Background','data-k="bg"',b.bg||page.theme.bg,'color')+field('Spacing','data-k="p"',b.p,'range','min="0" max="160"')+'<button data-c="reset-colors">Use theme colors</button>';
   }
   $('#insp').innerHTML=h||'Nothing selected.';
-  $('#theme').innerHTML=[['a','Primary'],['b','Secondary'],['bg','Background'],['fg','Text color']].map(([k,l])=>field(l,`data-t="${k}"`,page.theme[k],'color')).join('')+`<label>Font<select data-t="font">${Object.keys(FONTS).map(f=>`<option ${f===page.theme.font?'selected':''}>${f}</option>`).join('')}</select></label>`;
+  const m=meta();
+  $('#theme').innerHTML=field('Page title','data-t="title"',page.theme.title||'','text',`placeholder="${esc(m.title)}"`)+field('Search description','data-t="desc"',page.theme.desc||'','text',`placeholder="${esc(m.desc)}"`)+[['a','Primary'],['b','Secondary'],['bg','Background'],['fg','Text color']].map(([k,l])=>field(l,`data-t="${k}"`,page.theme[k],'color')).join('')+`<label>Font<select data-t="font">${Object.keys(FONTS).map(f=>`<option ${f===page.theme.font?'selected':''}>${f}</option>`).join('')}</select></label>`;
 }
 function draw(){
   stop();
