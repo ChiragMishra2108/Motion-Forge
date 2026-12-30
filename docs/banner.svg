@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 420" role="img" aria-label="MotionForge: make it move">
+<style>
+.t{font:900 108px 'Arial Black',Impact,system-ui,sans-serif;letter-spacing:-4px}
+.s{font:700 25px system-ui,'Segoe UI',sans-serif;fill:#d7d0f5}
+.r{fill:none;stroke-width:3.4;stroke-linecap:round;stroke-dasharray:.1 10}
+.spin{transform-origin:995px 210px;animation:spin 40s linear infinite}
+.back{animation-direction:reverse;animation-duration:60s}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+</style>
+<defs>
+<clipPath id="c"><rect width="1280" height="420" rx="28"/></clipPath>
+<radialGradient id="a"><stop stop-color="#ff2e93" stop-opacity=".55"/><stop offset="1" stop-color="#ff2e93" stop-opacity="0"/></radialGradient>
+<radialGradient id="b"><stop stop-color="#3a46ff" stop-opacity=".6"/><stop offset="1" stop-color="#3a46ff" stop-opacity="0"/></radialGradient>
+<linearGradient id="g" gradientUnits="userSpaceOnUse" x1="820" y1="60" x2="1170" y2="360"><stop stop-color="#ff2e93"/><stop offset=".5" stop-color="#6d6aff"/><stop offset="1" stop-color="#00e0ff"/></linearGradient>
+<ellipse id="e" cx="995" cy="210" rx="185" ry="70"/>
+</defs>
+<g clip-path="url(#c)">
+<rect width="1280" height="420" fill="#100a28"/>
+<circle cx="995" cy="150" r="320" fill="url(#a)"/>
+<circle cx="80" cy="430" r="380" fill="url(#b)"/>
+<g class="spin r" stroke="url(#g)">
+<use href="#e"/><use href="#e" transform="rotate(20 995 210)"/><use href="#e" transform="rotate(40 995 210)"/><use href="#e" transform="rotate(60 995 210)"/><use href="#e" transform="rotate(80 995 210)"/><use href="#e" transform="rotate(100 995 210)"/><use href="#e" transform="rotate(120 995 210)"/><use href="#e" transform="rotate(140 995 210)"/><use href="#e" transform="rotate(160 995 210)"/>
+</g>
+<g class="spin back r" stroke="#d4ff3f">
+<circle cx="995" cy="210" r="122"/><circle cx="995" cy="210" r="192"/>
+</g>
+<text x="70" y="174" class="t" fill="#f4efe6">MAKE IT</text>
+<text x="76" y="290" class="t" fill="#ff2e93">MOVE.</text>
+<text x="70" y="284" class="t" fill="#d4ff3f">MOVE.</text>
+<text x="74" y="356" class="s">MotionForge · free animated web components and page tools</text>
+</g>
+</svg>
