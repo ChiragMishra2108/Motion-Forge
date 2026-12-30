@@ -1,15 +1,22 @@
 # Motion-Forge
 
-A library of animated web components.
+Free animated web components, graphics and page tools, written in plain HTML, CSS and JavaScript.
 
-- **Library:** search, filter, tune on a live preview, copy HTML, CSS, React JSX or TSX, or download a ZIP.
-- **Effects Lab:** gradient, background, text, cursor and shape studios with HTML export.
-- **Composer:** arrange sections and components from three starter templates and export one HTML file.
+## What is in it
+
+- **Components:** 59 parts with live controls. Copy HTML, CSS, React JSX or TSX, or download a ZIP.
+- **Style Forge:** design a button, card, input or badge, then copy CSS, React or Tailwind code.
+- **Free Canvas:** layers, hand drawing and animation, plus a code mode.
+- **Templates:** ten starting pages.
+- **Composer:** arrange sections, set the page title and description, and export one HTML file.
+- **Effects Lab:** gradient, background, text, cursor and shape studios.
 - **Docs:** usage notes and a component reference.
 
 ## Run
 
-Open `index.html` in a browser. No install or build step.
+Open `index.html` in a browser. There is no install or build step.
+
+To host it on GitHub Pages: **Settings → Pages → Deploy from a branch → `main`, `/ (root)`**.
 
 ## Add a component
 
@@ -17,4 +24,8 @@ Add one `[id, name, category, html, css, js]` row to `js/components.js`. In CSS,
 
 ## Not built yet
 
-Tailwind output, ZIP export for composed pages and effects (they export as single HTML files), and trending lists.
+ZIP export for composed pages and effects. They export as single HTML files.
+
+## License
+
+MIT. See `LICENSE`.

@@ -18,3 +18,10 @@ body #home #chips{box-sizing:border-box}
 aside input[type=color]{padding:0;height:28px}
 /* Long words such as "mathematics" must fit phone screens. */
 @media(max-width:620px){body main#lab .banner h2,body main#composer .banner h2,body main#docs .banner h2{font-size:30px;font-stretch:100%}}
+/* White on this pink was below the 4.5:1 text contrast minimum. */
+body #home #dice{color:#0b0710}
+#docs h3 a{text-decoration:underline}
+/* Phones: collapsible categories, and every category visible in the bar. */
+body .deck[hidden]{display:none}
+.zone>h3 button{width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;text-align:left}
+@media(max-width:620px){body .zone{padding-top:44px;padding-bottom:52px}body .zone>h3{font-size:26px}body .zone>p{margin-bottom:16px}body #home{padding-bottom:150px}body #home #chips{flex-wrap:wrap;justify-content:center;width:calc(100vw - 16px);border-radius:24px}body #home #chips button{width:62px;height:48px}}
