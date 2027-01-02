@@ -1,6 +1,6 @@
 # Notes for AI assistants
 
-Read this before opening source files. Then open only the files the task needs.
+**Start every session by reading this file.** Then open only the files the task needs, and update this file when the layout, rules or plan change.
 
 ## Rules from the owner
 - Work on `motionforge/initial-build`. Never push to `main`; changes reach it through pull requests.
@@ -46,14 +46,16 @@ CSS order (later wins): app, composer, extras, theme, front, studio, templates, 
 - Saved data lives in `localStorage`: `mf-page`, `mf-canvas`, `mf-forge`, `mf-forge-last`, `mf-fav`, `mf-recent`, and `mf-<component id>`.
 
 ## Checking changes
-There are no tests in the repo. So far changes were checked with Playwright scripts written on the spot, and TSX exports with `tsc --strict`. For a one-file preview, inline every `css/*.css` and `js/*.js` tag of `index.html`.
+There are no tests in the repo yet (see plan step 1). For a one-file preview, inline every `css/*.css` and `js/*.js` tag of `index.html`.
 
-## Cleanup worth doing
-- Lines run past 2,000 characters and several files pass 10 KB. The GitHub connector resends a whole file for any edit, so splitting them saves the most.
-- `theme.css` still styles a removed hero (`.hero`, `.marquee`, `.kicker`, `.float`, `#orbit`, `#ticker`, `#lava`).
-- Eight layered stylesheets override each other and should be merged.
+## Plan
+One pull request per step, in this order. Tick a step when it is merged.
 
-## Open items
-- Composer: image uploads, button links, redo, separate fields instead of `|`, editable Forge blocks, real template previews.
-- Editable text for all component content.
-- `social.png` (used by `index.html`) still needs uploading.
+- [ ] **1. Safety net.** Add `tests/smoke.py` (Playwright): every route loads without errors, 59 components render, page and canvas exports open, TSX passes `tsc --strict`. Run it after every later step.
+- [ ] **2. Cleanup, no visual change.** Delete dead styles (`theme.css` hero rules: `.hero`, `.marquee`, `.kicker`, `.float`, `#orbit`, `#ticker`, `#lava`). Merge the eight stylesheets. Split `canvas.js`, `composer.js` and `forge.js`, and break up lines longer than 200 characters.
+- [ ] **3. Composer.** Button links, redo, image uploads, separate fields instead of `|`.
+- [ ] **4. Editing.** Editable Forge blocks in the composer, editable text for all component content, real template previews.
+- [ ] **5. Design overhaul.** On hold. Show a preview before coding: live components on the landing page, one button style, plain headings, no tilted cards or big banners. Keep the particle sculpture unless the owner says otherwise.
+- [ ] **6. Launch.** Check on a real phone and in other browsers, then add the live link to the README.
+
+Owner's jobs, which cost no tokens: turn on GitHub Pages, and upload `social.png` (used by `index.html`) to the repo's top folder.
